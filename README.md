@@ -14,6 +14,8 @@ What does a practitioner catch that a model still misses? Pick a case, inspect t
 
 ## Quick scan · 逐案讨论
 
+**C** = Chip design（芯片设计） · **V** = Visual design（视觉设计） · **R** = Robotics（机器人与具身智能）。数字为该领域内的案例序号。
+
 | Case | What changed? | 证据 |
 |---|---|---|
 | C1 | [A clean route can still fail signoff · 布线器漏了哪条规则](chips.md#c1) | 模型提炼的指南，有无对照 |
