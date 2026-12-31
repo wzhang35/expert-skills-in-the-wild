@@ -6,7 +6,7 @@
 
 ## Quick scan · 逐案讨论
 
-**C** = Chip design（芯片设计） · **V** = Visual design（视觉设计） · **R** = Robotics（机器人与具身智能）。数字为该领域内的案例序号。
+**C** = Chip design（芯片设计） · **V** = Visual design（视觉设计） · **R** = Robotics（机器人与具身智能）。
 
 | 案例 | 专家经验 | 带来的变化 |
 |---|---|---|
