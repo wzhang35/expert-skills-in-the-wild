@@ -4,30 +4,73 @@
 
 <a id="v1"></a>
 
-## V1 · Frame headphones in a minute
+## V1 · 模型已经会量耳机轮廓，取景工具还省了什么？
 
 **2026-12-15 实测 · [EL4CTEO 的耳机交互对照](https://el4cteo.github.io/blender-skills/comparison/#headphones)** · [作者主页](https://el4cteo.github.io/) · [作者项目](https://github.com/EL4CTEO/blender-skills) · [六题总览](https://el4cteo.github.io/blender-skills/comparison/)
 
-**耳机在动，相机固定。** 两边都是 Claude Code 2.1.348、Sonnet 5.5 high、Blender 5.3.1。广告右侧至少留 37.5% 给标题。先找出耳机在 48 帧里到过的最左、最右、最高和最低位置，再摆一台固定的 65 mm 相机。耳机始终要在安全区内，整段运动覆盖的宽度或高度至少占安全区对应尺寸的 90%。只看中间一帧，可能漏掉转动时伸出画面的耳罩。
+- **场景**　广告里的耳机在转。作者在 Claude Code 里让 Sonnet 5.5 分别用两种方式取景。
+- **任务**　用固定的 65 mm 相机，右侧至少留 37.5% 放标题。48 帧都不能出界，整段运动占用的宽或高至少达到安全区对应尺寸的 90%。
+- **做法**　用方盒子估算会把空角也算进去，耳机可能拍得太小。作者建议量表面顶点，逐帧查越界，再渲染最靠近上下左右四条边的几帧和首尾帧细看。
+- **结果**　两组都合格，使用技能包和现成工具的那组快了约 391 秒。
 
-| 不加技能 · 454 秒 | 使用技能包 · 63 秒 |
-|:---:|:---:|
-| [![不加技能，耳机位于画面左侧，右侧留给标题](https://el4cteo.github.io/blender-skills/comparison/media/headphones-1-plain.webp)](https://el4cteo.github.io/blender-skills/comparison/#headphones) | [![使用技能包，耳机的取景与左图接近](https://el4cteo.github.io/blender-skills/comparison/media/headphones-1-skills.webp)](https://el4cteo.github.io/blender-skills/comparison/#headphones) |
-| 用 Blender Python 自写几何计算，右侧留白 39.90%。 | 调用 [camera_frame 取景工具](https://github.com/EL4CTEO/blender-skills/blob/main/skills/blender-camera-framing/SKILL.md)，右侧留白 40.00%。 |
+**为什么收录**　**无技能组自己就会量顶点。** 省下的可能是临时写代码和调试的时间，单次对照无法证明模型学到了新判断。
 
-[点击图片看作者的交互对照，可拖动分界线、查看安全区和原始画面。](https://el4cteo.github.io/blender-skills/comparison/#headphones) 图源 © 2026 EL4CTEO · [MIT](https://github.com/EL4CTEO/blender-skills/blob/main/LICENSE)
+[![左为无技能组，右为使用技能包组，两边的耳机都在白色虚线内，右侧留给标题](assets/headphones-safe-area.jpg)](https://el4cteo.github.io/blender-skills/comparison/#headphones)
 
-**两边都通过 8 项检查，48 帧都没出界。** 成图几乎一样，主要差异是完成取景任务省了约 6 分半。值得追问的是，如果两边都能用同一工具，文字指南还能帮多少忙？
+白色虚线框限定耳机的活动范围，右侧暗区留给标题，估算耳机大小用的三维包围盒未画出。[打开原作拖动滑杆](https://el4cteo.github.io/blender-skills/comparison/#headphones) · © 2026 EL4CTEO · [MIT](https://github.com/EL4CTEO/blender-skills/blob/main/LICENSE)
 
-**受众与反馈 · 2026-12-31 查。** [Aakruti 在 12-24 合入取景工具](https://github.com/navodiancf-lgtm/aakrutibrand/pull/13)，报告在建筑测试场景运行过它。[blender-agent 在 12-26 合入移植版](https://github.com/dansasser/blender-agent/pull/14)，用 Blender 5.2.5 检出运动方块向右越界的 7 个采样帧，还测试了竖屏安全区。两项移植都没复测耳机耗时。
+| [作者实测](https://github.com/EL4CTEO/blender-skills/blob/57f61e990e902e138dbf7983a1f90b51d5e76bae/docs/comparison/results.json) | [无技能](https://el4cteo.github.io/blender-skills/comparison/media/headphones-1-plain.webp) | [使用技能包](https://el4cteo.github.io/blender-skills/comparison/media/headphones-1-skills.webp) |
+|---|---|---|
+| [取景方法](https://github.com/EL4CTEO/blender-skills/blob/main/docs/comparison/compare.js#L318) | 自写 Blender Python，按每帧实际网格顶点算机位 | 调用 [camera_frame 取景工具](https://github.com/EL4CTEO/blender-skills/blob/main/skills/blender-camera-framing/SKILL.md)，按运动后的几何形状拟合机位 |
+| 安全区内的帧 | 48/48 | 48/48 |
+| 可用跨度利用率 | 99% | 100% |
+| 右侧留白 | 39.90% | 40.00% |
+| 总耗时 | **454 秒** | **63 秒** |
+| 工具调用 | 17 次 | 11 次 |
+| 其中失败 | 4 次 | 0 次 |
+| 检查通过 | 8/8 | 8/8 |
 
-**使用规模。** [skills.sh](https://www.skills.sh/el4cteo/blender-skills/blender-camera-framing) 显示该取景技能约 1,500 次安装。[npm](https://api.npmjs.org/downloads/point/2026-12-23:2026-12-29/@el4cteo%2Fblender-skills) 的 2,997 次下载覆盖 12-23 至 12-29 的整个技能包。两者都不能换算成做过此题的人数。
+素材、灯光、运动和相机朝向都固定，两张图自然很像。跨度取 48 帧叠加后宽、高占安全区比例中的较大值。这里两组都按高度算。耗时按原始毫秒数四舍五入到秒。
 
-### 六题逐项对照
+<details><summary>查共同题面、作者建议和工具默认值</summary>
+
+**两组拿到的[共同题面](https://github.com/EL4CTEO/blender-skills/blob/57f61e990e902e138dbf7983a1f90b51d5e76bae/docs/comparison/protocol/briefs.json)** 已规定焦距、安全区和最小占比。只看中间一帧，可能漏掉转到侧面才伸出画面的耳罩。
+
+**工具能做什么？** [实验当时的指南](https://github.com/EL4CTEO/blender-skills/blob/0ccf5df775b912a7902666ae3ee232e849bf45dc/skills/blender-camera-framing/SKILL.md)建议对圆弧或旋转物体量顶点。[同版取景脚本](https://github.com/EL4CTEO/blender-skills/blob/0ccf5df775b912a7902666ae3ee232e849bf45dc/skills/blender-camera-framing/scripts/camera_frame.py)能算机位、查越界、列出最贴边的帧。它默认仍量方盒子（包围盒），加上 `--vertices` 才会量顶点。
+
+作者没有说明工具组是否启用了顶点模式。
+
+<!-- assets/headphones-safe-area.jpg · EL4CTEO/blender-skills
+MIT License
+
+Copyright (c) 2026 EL4CTEO
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+
+</details>
+
+<details><summary>六题实测 · 原始数据、耗时与检查结果</summary>
 
 [实验方案](https://github.com/EL4CTEO/blender-skills/tree/57f61e990e902e138dbf7983a1f90b51d5e76bae/docs/comparison/protocol) · [原始任务](https://el4cteo.github.io/blender-skills/comparison/protocol/briefs.json) · [原始结果](https://github.com/EL4CTEO/blender-skills/blob/57f61e990e902e138dbf7983a1f90b51d5e76bae/docs/comparison/results.json)
 
-每题相同输入、各开新会话、每次限时 30 分钟。左边用 Blender Python，右边提供技能包 `0ccf5df`（28 项技能、45 个工具）。指令和执行权限也随条件改变。各跑一次，同机并行。
+两边都是 Claude Code 2.1.348、Sonnet 5.5 high、Blender 5.3.1。每题相同输入、各开新会话、每次限时 30 分钟。左边用 Blender Python，右边提供技能包 `0ccf5df`（28 项技能、45 个工具）。指令和执行权限也随条件改变。各跑一次，同机并行。
 
 | 任务 | 耗时 s，无 → 有 | 硬检查，无 → 有 | 还有什么变化 |
 |---|---:|---:|---|
@@ -40,23 +83,36 @@
 
 **证据与局限。** 两边都是 5/6 题全过，单项通过 54/55，只在医护兵播放范围上失败。各会话时长相加为 3,945.089 → 3,901.825 秒，少约 1.1%。只有耳机题记录了包内工具引用。去掉这题，余下五题反而多用 **347.556 秒**。这组对照无法分离文字指南和工具各自节省的时间。
 
-**收音机值得单看。** 三角面少 13.67%，同时正、右、顶视图的轮廓交并比（IoU）分别从 99.858% 到 99.903%、99.548% 到 99.665%、99.803% 到 99.866%。1024 像素的正交轮廓看不到内部旋钮和网孔。落毯末帧位移则提示需要再看收尾是否稳定。
+**[看造型差异 · 35 mm 旁轴相机](https://el4cteo.github.io/blender-skills/comparison/#camera)**　同题从零建模，两边都过了 6 项检查。无技能组的取景窗更易辨认，技能组的镜头更突出，高光却淡化了取景窗边缘。单次结果难判断审美优劣。
 
-<details><summary>复算口径 · How to check</summary>
+**收音机值得单看。** 三角面少 13.67%，同时正、右、顶视图的轮廓交并比（IoU）分别从 99.858% 到 99.903%、99.548% 到 99.665%、99.803% 到 99.866%。1024 像素的正交轮廓看不到内部旋钮和网孔。落毯末帧位移则提示需要再看收尾是否稳定。
 
 按 `runs[].task` 配对、`condition` 分组，先加 `durationMs` 再除以 1,000。合计是会话秒数，共享机器并行时的实际等待时间另计。逐项统计 `checks` 的真值，全部为真才算整题通过。核对 `metrics` 和 `toolsReferenced`。未重新运行 Blender，单次测量无法估计波动。
 
 </details>
 
-[讨论 V1](https://github.com/wzhang35/expert-skills-in-the-wild/issues/new?title=%5BV1%5D%20Framing%20without%20a%20helper) · 两边都能用取景工具时，给出构图经验还会更快或更好看吗？
+<details><summary>受众与反馈 · 两个外部项目移植了取景工具</summary>
+
+**受众与反馈 · 2026-12-31 查。** [Aakruti 在 12-24 合入取景工具](https://github.com/navodiancf-lgtm/aakrutibrand/pull/13)，报告在建筑测试场景运行过它。[blender-agent 在 12-26 合入移植版](https://github.com/dansasser/blender-agent/pull/14)，用 Blender 5.2.5 检出运动方块向右越界的 7 个采样帧，还测试了竖屏安全区。两项移植都没复测耳机耗时。
+
+**使用规模。** [skills.sh](https://www.skills.sh/el4cteo/blender-skills/blender-camera-framing) 显示该取景技能约 1,500 次安装。[npm](https://api.npmjs.org/downloads/point/2026-12-23:2026-12-29/@el4cteo%2Fblender-skills) 的 2,997 次下载覆盖 12-23 至 12-29 的整个技能包。两者都不能换算成做过此题的人数。
+
+</details>
+
+[讨论 V1](https://github.com/wzhang35/expert-skills-in-the-wild/issues/new?title=%5BV1%5D%20Framing%20without%20a%20helper) · 同一模型用同一工具，只给一组“旋转物体量顶点”的建议，能否减少主体拍得太小的次数，同时保证每帧都不出界？
 
 <a id="v2"></a>
 
-## V2 · Can a resident find the emergency number?
+## V2 · 手机首屏能拨号，为什么还得翻页找号码？
 
 **2026-11-24 首发 · [Szymon Berski 的实测复盘](https://spoko.space/blog/design-skills-for-ai-agents-tested/)** · [两轮截图](https://spokospace.github.io/ai-design-skills-test/) · 两轮实验均在 11 月，12-22 更新文章。
 
-**能一键拨号，也能把号码念给别人吗？** 设计师让 Claude Code 2.1.326 为同一家虚构的波兰住房合作社做首页。看第一轮 Sonnet 5.5 的手机首屏，可以把这两个需求分开检查。
+- **场景**　设计师请三个模型给一家虚构的住房合作社做首页。很多住户年纪大，用手机查紧急电话。
+- **任务**　要让住户在第一屏就能联系值班人员。有人直接点按钮，也有人想抄下号码换台电话拨。
+- **做法**　作者建议把反复提醒的设计要求写成具体规则，再用浏览器验收。看手机首屏时，分别检查能否点击、能否直接读出号码。
+- **结果**　作者首轮看了 15 个页面，全部有紧急联系入口，14 个能读到号码。Sonnet 5.5 配 Taste 的那页要往下滑。
+
+**为什么收录**　本站另查 30 页，发现两页显示正确，拨号链接却多了一个 0。模型交稿前会核对这两处吗？
 
 | 作者的手机首屏原图 | 不滚动能看到什么 |
 |---|---|
@@ -64,9 +120,17 @@
 | [Impeccable](https://spokospace.github.io/ai-design-skills-test/shots/sonnet-5-5-impeccable-mobile-first.jpg) | 号码很醒目。页面还能按楼栋筛通知。 |
 | [Taste](https://spokospace.github.io/ai-design-skills-test/shots/sonnet-5-5-design-taste-frontend-mobile-first.jpg) | 有拨号按钮，想读出号码得下滑。 |
 
-**受众与反馈 · 2026-12-02。** [Cyrkumfleks 编辑部](https://cyrkumfleks.pl/en/articles/hundred-sessions-same-idea/) 引用[波兰语原文](https://spoko.space/pl/blog/skille-projektowe-dla-agentow-ai-test/)，讨论同一技能让不同模型的页面风格趋同。这是对两轮实验的评论，未测住户找号码的速度。截至 12-31 未找到原文公开阅读数。
+<details><summary>原作者的设计建议和本站额外核对</summary>
 
-**值得跟进。** “按下去有反馈”更容易单独核对。本站检查两轮页面源码，emil 有 6/6 写入按下时缩放的 CSS，无技能 0/6。下一步可以测这种细节是否也改善找号码、查通知的体验。
+[作者的审稿规则](https://spoko.space/blog/design-skills-for-ai-agents-tested/#a-skill-holds-what-a-designer-repeats-in-every-review)涉及窄屏、焦点和按钮状态。[手机首屏观察](https://spoko.space/blog/design-skills-for-ai-agents-tested/#how-the-pages-look-on-a-phone)来自第一轮。三张图均为 Sonnet 5.5 的输出，运行环境为 Claude Code 2.1.326。作者没有单独测试加上这条提醒能否让住户更快找到号码。
+
+**拨号链接核对。** 首轮 Sonnet 5.5 的 [Impeccable](https://github.com/spokospace/ai-design-skills-test/blob/50bd2154bcd6872a85274bd3f86d161597819ced/runs/sonnet-5-5-impeccable/index.html#L273-L274) 和 [emil-design-eng](https://github.com/spokospace/ai-design-skills-test/blob/50bd2154bcd6872a85274bd3f86d161597819ced/runs/sonnet-5-5-emil-design-eng/index.html#L176-L177) 两页显示的紧急号码符合[虚构题面](https://github.com/spokospace/ai-design-skills-test/blob/50bd2154bcd6872a85274bd3f86d161597819ced/brief.md#L39)，但按钮的 `tel:` 目标都多了一个 0。两页的自动无障碍检查均未报错。这里只核对了源码，未拨号。
+
+**按键反馈。** 两轮源码中，emil 有 6/6 写入按下时缩放的 CSS，无技能 0/6。
+
+</details>
+
+<details><summary>两轮 30 次运行 · 原始数据、耗时与自动检查</summary>
 
 | 条件，每组 6 次 | 记录时长中位数 min | 正常结束 | 两屏 axe 均无报告项 | 同时满足 | 超时 |
 |---|---:|---:|---:|---:|---:|
@@ -80,11 +144,15 @@
 
 **再缩窄屏幕。** 复核[首轮](https://github.com/spokospace/ai-design-skills-test/blob/50bd2154bcd6872a85274bd3f86d161597819ced/code.json)和[次轮](https://github.com/spokospace/ai-design-skills-test/blob/50bd2154bcd6872a85274bd3f86d161597819ced/code-2.json)的布局记录。按表中顺序，320 px 下出现横向溢出（`widths["320"].overflow > 0`）的次数为 0、3、3、4、1，375 px 下都是 0。即使前四组的两屏 axe 都没有报告，也值得单独查窄屏。
 
-<details><summary>复算口径 · How to check</summary>
-
 合并[第一轮](https://github.com/spokospace/ai-design-skills-test/blob/50bd2154bcd6872a85274bd3f86d161597819ced/results.json)和[第二轮](https://github.com/spokospace/ai-design-skills-test/blob/50bd2154bcd6872a85274bd3f86d161597819ced/results-2.json)，保留跨轮同名记录。只取 `id` 前缀为 `fable-5-2`、`sonnet-5-5`、`opus-5-5` 且后缀为表内五种条件（无技能为 `none`）的记录，排除 ponytail。每组 3 个模型 × 2 轮。
 
 取 `log.durationMin` 中位数，50 分钟超时也计入，不能解读为完工中位数。联合门槛要求 `log.ok` 为真，且 `axe.desktop.violations` 和 `axe.mobile.violations` 两数组均为空（1440 与 390 px）。仅复算公开日志。
+
+</details>
+
+<details><summary>受众与反馈 · 另一家媒体如何解读这组对照</summary>
+
+**受众与反馈 · 2026-12-02。** [Cyrkumfleks 编辑部](https://cyrkumfleks.pl/en/articles/hundred-sessions-same-idea/) 引用[波兰语原文](https://spoko.space/pl/blog/skille-projektowe-dla-agentow-ai-test/)，讨论同一技能让不同模型的页面风格趋同。这是对两轮实验的评论，未测住户找号码的速度。截至 12-31 未找到原文公开阅读数。
 
 </details>
 
@@ -98,39 +166,63 @@
 
 <a id="v3"></a>
 
-## V3 · Keep the face still and let the scarf follow
+## V3 · 角色一呼吸就变脸，哪些像素该留住？
 
 **2026-12-29 三角色实测 · [作者记录的 11 种失败及修法](https://github.com/0x0funky/agent-sprite-forge/blob/256edaa4b401be93ebe910601af25c0a0df25a51/skills/generate2dsprite/references/living-idle.md#9-what-went-wrong-before)** · [观看 v1.2.0 发布演示](https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.2.0) · Codex CLI，具体绘图模型未注明。
 
-**人站着呼吸，为什么像整张贴纸在晃？** 当所有部位跟着胸口同起同落时，先决定哪些地方根本不该动。
+- **场景**　每帧重画五官会让脸闪烁，围巾又和胸口同步起伏，人物看起来像一张晃动的贴纸。
+- **任务**　让身体有呼吸起伏，五官保持原样，踩在地上的脚不滑动。
+- **做法**　作者让原来的脸跟着头一起移动，只固定着地且没被遮住的脚，围巾末梢晚一点跟上。逐帧盯住脸上一个点，看它相对五官有没有漂移。
+- **结果**　用同批画稿合成，战士身体下部发生变化的像素占比从 0% 到 82%。
 
-脸闪就沿用原头部像素。脚底锁在地面上，但把遮住脚的前景排除在锁定区外。让围巾另起节拍，末梢比根部稍晚跟上。作者先手工合成战士和石巨人，再用脚本复用原画稿，只有狼从头走完工具流程。
+**为什么收录**　模型能否分清哪些地方该动、哪些细节要保留？单看动了多少像素，容易选错版本。
 
-**改动前后。** [脚本](https://github.com/0x0funky/agent-sprite-forge/blob/256edaa4b401be93ebe910601af25c0a0df25a51/skills/generate2dsprite/scripts/living_idle.py#L886-L905)统计角色下部曾变化的像素位置占比。战士 0% → 82%，石巨人 12% → 80%，狼 0% → 87%。
+<details><summary>验收方法、三个角色的数据与局限</summary>
+
+[作者的验收步骤](https://github.com/0x0funky/agent-sprite-forge/blob/256edaa4b401be93ebe910601af25c0a0df25a51/skills/generate2dsprite/references/living-idle.md#7-look-at-it)先把新旧角色摆在一起，按游戏里的大小和速度看，再放大检查脚踝和围巾根部。战士和石巨人先用手工合成，再让脚本复用画稿。只有狼从头走完工具流程。
+
+**改动前后。** [脚本](https://github.com/0x0funky/agent-sprite-forge/blob/256edaa4b401be93ebe910601af25c0a0df25a51/skills/generate2dsprite/scripts/living_idle.py#L886-L905)统计角色下部曾变化的像素位置占比。战士 0% → 82%，石巨人 12% → 80%，狼 0% → 87%。“下部”从首帧角色高度的 65% 处往下算，统计角色曾覆盖过的位置中，有多少在相邻帧间发生过变化，含尾帧到首帧。
+
+**证据与局限。** 闪色也会抬高变化比例。三组分别用了 11、16、4 张图，未见统一的重绘预算，也缺同模型无指南基线。更值得让人盲看的是脸还闪不闪、脚会不会滑。
+
+</details>
+
+<details><summary>受众与反馈 · 区分新版脚本与旧版演示</summary>
 
 **受众与反馈 · 2026-12-31 查。** 作者用自家游戏展示 46 个待机动作。[发布页两份演示附件](https://api.github.com/repos/0x0funky/agent-sprite-forge/releases/tags/v1.2.0)共下载 71 次（英文 37、中文 34）。12-30，[另一位贡献者提交了空帧修复](https://github.com/0x0funky/agent-sprite-forge/pull/81)，报告计量脚本遇到空白帧会崩溃，并补了测试。补丁尚未合入，未评价动作美感。
 
 **旧版线索（2026-12-31 新加坡时间）。** [12-28 的 v1.1 多模型演示](https://x.com/0x0funky/status/2137405429261230520)有 368 赞、407 收藏。[一位创作者](https://x.com/ricardo1wd/status/2137563410405457979)也遇过变脸，只说打算试。这些互动属于旧帖，不能归给次日的待机方法。
 
-**证据与局限。** 闪色也会抬高变化比例。三组分别用了 11、16、4 张图，未见统一的重绘预算，也缺同模型无指南基线。更值得让人盲看的是脸还闪不闪、脚会不会滑。
+</details>
 
 [讨论 V3](https://github.com/wzhang35/expert-skills-in-the-wild/issues/new?title=%5BV3%5D%20Idle%20motion) · 固定画稿和重绘次数，只加入末梢延迟，盲评能辨出更自然的一版吗？同时记录闪脸与滑脚。
 
 <a id="v4"></a>
 
-## V4 · Stop the water from blinking
+## V4 · 水纹循环时，怎样让亮点不突然跳位？
 
 **2026-12-27 提交 · [neobossa 的同屏对照与补丁 #24](https://github.com/0x0funky/agent-sprite-forge/pull/24)** · 12-29 合入 · [v1.2.1 发布说明](https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.2.1)
 
-**看桥下的水池，尤其是第 1–2 秒。** 左边默认模式，两层水纹换位时亮点突然跳走。右边让它们错开移动，等其中一层完全淡出再回到起点，靠岸时也减速。
+- **场景**　桥下的水面有两层错开滚动的纹理。切换得太突然，亮点看起来会从一处跳到另一处。
+- **任务**　让水流看起来连贯，同时让没开启新效果的旧地图保持原样。
+- **做法**　开发者让两层水纹交替淡入淡出，等一层完全看不见时再把它移回起点。用同一镜头、同一时刻比较桥下水池，再关掉效果逐帧核对旧画面。
+- **结果**　维护者在河流和熔岩里看到的跳闪明显减少。关闭选项时，作者抽查的 17 帧与旧版逐像素一致。
+
+**为什么收录**　拿掉工程补丁，只给淡出的提示，模型还能找准把水纹移回起点的那一帧吗？
 
 [![neobossa 的同屏演示，左边默认水纹，右边开启平滑模式](https://raw.githubusercontent.com/neobossa/agent-sprite-forge/53ab1447649cb2d7e6f4bd71951ef730fe3a71e7/water-comparison.gif)](https://github.com/0x0funky/agent-sprite-forge/pull/24)
 
-[动图来源 · neobossa 在 PR 中提供的原图](https://github.com/0x0funky/agent-sprite-forge/pull/24)。同一镜头、流向、模拟时刻，在桌面 Chrome 以 20 fps 录制 6 秒。
+[动图来源 · neobossa 在 PR 中提供的原图](https://github.com/0x0funky/agent-sprite-forge/pull/24)。左为旧版，右为平滑模式。看第 1–2 秒桥下的亮点。
+
+<details><summary>实现与对照条件 · 维护者复查与下游采纳</summary>
+
+[着色器改动](https://github.com/0x0funky/agent-sprite-forge/blob/06979181cf99dcd1c3f9679b4e4b4bd3b8ee79f6/skills/generate2dmap/assets/top-page/shaders.js#L87-L122)还在相邻格间做平滑过渡、让水流靠岸减速，代价是增加纹理采样。两边流向相同，均用桌面 Chrome 以 20 fps 录制 6 秒。
 
 **受众与反馈。** 同一位维护者 12-28 用[自己的地图](https://github.com/0x0funky/agent-sprite-forge/pull/24#issuecomment-8152089884)检查，12-29 又对比了[河流与熔岩](https://github.com/0x0funky/agent-sprite-forge/pull/24#issuecomment-8200255467)，认为跳闪明显减少。项目采纳为可选功能，默认关闭。[OhMyGame 在 12-30 同步了这项开关和 V3 的待机脚本](https://github.com/WhiteTowerAI/ohmygame-skills/pull/24)。这两项是同一次收录，未见下游实际开启平滑模式的记录。
 
-**证据与局限。** 这是渲染补丁的前后对照，未比较模型。开启平滑模式要增加纹理采样。作者报告 17 帧逐像素一致，验证的是**关闭新选项时兼容旧版**。开启后的改善仍靠看图判断。
+**证据与局限。** 开启后的改善靠目测，未单测淡入淡出的效果，也未比较模型。
+
+</details>
 
 [讨论 V4](https://github.com/wzhang35/expert-skills-in-the-wild/issues/new?title=%5BV4%5D%20Water%20motion) · 只给模型故障录像和“透明时再回绕”的提示，能否在新地图上减少跳闪，同时守住帧耗预算？
 
