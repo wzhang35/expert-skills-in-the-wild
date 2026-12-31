@@ -6,15 +6,17 @@
 
 ## V1 · 模型已经会量耳机轮廓，取景工具还省了什么？
 
-**为什么收录**　无技能组自己就会写代码量耳机表面的顶点。即使模型已经懂得怎么量，现成工具仍可能省下写代码和调试的时间。
+> **为什么收录**　给旋转的耳机取景，作者建议量表面顶点，避免把方盒子的空角也算进画面。Sonnet 5.5 不加技能就会自己写代码这样算。两组都合格，技能包加现成工具这次省了约 391 秒，省下的可能是写代码和调试的时间。
 
-**2026-12-15 实测 · [EL4CTEO 的耳机交互对照](https://el4cteo.github.io/blender-skills/comparison/#headphones)** · [作者主页](https://el4cteo.github.io/) · [作者项目](https://github.com/EL4CTEO/blender-skills) · [六题总览](https://el4cteo.github.io/blender-skills/comparison/)
+2026-12-15 实测 · [EL4CTEO 的耳机交互对照](https://el4cteo.github.io/blender-skills/comparison/#headphones) · [作者主页](https://el4cteo.github.io/) · [作者项目](https://github.com/EL4CTEO/blender-skills) · [六题总览](https://el4cteo.github.io/blender-skills/comparison/)
 
-**同一道题**　广告里的耳机在转，65 mm 相机固定，右侧至少留 37.5% 放标题。48 帧都不能出界，整段运动占用的宽或高至少达到安全区对应尺寸的 90%。
+### 怎样拍得够大，又不让耳罩出界？
 
-**怎么取景**　给耳机套个方盒子，空角也会占地方，相机可能退得太远。作者建议按表面顶点量实际轮廓，逐帧查越界，再渲染最贴近上、下、左、右边界的几帧和首尾帧细看。
+1. **先看题目。** 65 mm 相机固定，画面右侧至少留 37.5% 放标题。耳机转动的 48 帧都要在安全区内，整段运动占用的宽或高至少达到安全区对应尺寸的 90%。
+2. **再量轮廓。** 用方盒子估算，空角可能让相机退得太远。作者建议按耳机表面的点逐帧查越界，把全程轮廓叠起来检查大小。
+3. **最后看贴边帧。** 渲染最靠近上、下、左、右边界的几帧和首尾帧细看。只看中间一帧，可能漏掉转到侧面才伸出去的耳罩。
 
-**结果**　在 Claude Code 里，两组 Sonnet 5.5 都通过了全部检查。使用技能包和现成工具的那组这次快了约 391 秒。两边各做一次，无法把提速单独归给这条建议。
+### 两边都拍进去了，差在哪？
 
 [![左为无技能组，右为使用技能包组，两边的耳机都在白色虚线内，右侧留给标题](assets/headphones-safe-area.jpg)](https://el4cteo.github.io/blender-skills/comparison/#headphones)
 
@@ -32,6 +34,10 @@
 | 检查通过 | 8/8 | 8/8 |
 
 素材、灯光、运动和相机朝向都固定，两张图自然很像。跨度取 48 帧叠加后宽、高占安全区比例中的较大值。这里两组都按高度算。耗时按原始毫秒数四舍五入到秒。
+
+### 合看六题，还省多少时间？
+
+在 Claude Code 里，同一模型做六题，每种条件各跑一次。两组都完整通过 5/6 题。技能组在其余五题上合计反而多用约 348 秒，六题总耗时只少了约 1.1%。这次没单测文字建议和工具各自的贡献。
 
 <details><summary>查共同题面、作者建议和工具默认值</summary>
 
@@ -106,21 +112,25 @@ SOFTWARE.
 
 ## V2 · 手机上能看到紧急电话，点下去会拨对吗？
 
-**为什么收录**　模型验收紧急电话时，除了查首屏能读、按钮能点，还得把拨号链接与原号码逐位核对。自动无障碍检查会漏掉这种错误。
+> **为什么收录**　模型交付手机网页前，要分别核对紧急号码能否读到、按钮能否点击、链接能否拨对。作者首轮看到 15 页都有入口，只有 14 页能直接读到号码。本库另查两轮 30 页源码，发现两页显示正确，拨号链接却多了一个 0。
 
-**2026-11-24 首发 · [Szymon Berski 的实测复盘](https://spoko.space/blog/design-skills-for-ai-agents-tested/)** · [两轮截图](https://spokospace.github.io/ai-design-skills-test/) · 两轮实验均在 11 月，12-22 更新文章。
+2026-11-24 首发 · [Szymon Berski 的实测复盘](https://spoko.space/blog/design-skills-for-ai-agents-tested/) · [两轮截图](https://spokospace.github.io/ai-design-skills-test/) · 两轮实验均在 11 月，12-22 更新文章。
 
-设计师让三个模型为一家虚构的住房合作社做首页。有的住户直接点按钮，也有人要抄下号码换台电话拨。
+### 作者看首屏，住户能抄下号码吗？
 
-**作者看首屏**　把常提的设计要求写成规则，再用浏览器检查。首轮 15 页都有紧急联系入口，14 页能读到号码。Sonnet 5.5 配 Taste 的那页要往下滑才看得到。
+设计师让三个模型给同一家虚构的住房合作社做首页。他建议把经常提醒的设计要求写成具体规则，再用浏览器验收。有的住户直接点按钮，有人需要抄下号码换台电话拨。
 
-**本库另查链接**　核对两轮 30 页源码，发现两页显示的号码与题面一致，拨号链接却多了一个 0。两页的自动无障碍检查都没报错。这里只核对了代码，未拨号。
+首轮每个模型各做五版，包括无技能版和四种设计技能版。下面只看 Sonnet 5.5 交出的三版。
 
 | 作者的手机首屏原图 | 不滚动能看到什么 |
 |---|---|
 | [无技能](https://spokospace.github.io/ai-design-skills-test/shots/sonnet-5-5-none-mobile-first.jpg) | 紧急号码在顶部红条里。 |
 | [Impeccable](https://spokospace.github.io/ai-design-skills-test/shots/sonnet-5-5-impeccable-mobile-first.jpg) | 号码很醒目。页面还能按楼栋筛通知。 |
 | [Taste](https://spokospace.github.io/ai-design-skills-test/shots/sonnet-5-5-design-taste-frontend-mobile-first.jpg) | 有拨号按钮，想读出号码得下滑。 |
+
+### 本库查拨号链接，点下去会拨哪个号？
+
+把按钮文字和链接里的号码分别与题面逐位核对。首轮 Sonnet 5.5 的 Impeccable 和 emil-design-eng 两页，链接都多了一个 0，自动无障碍检查却都没报错。这里只核对源码，未拨号。
 
 <details><summary>原作者的设计建议和本站额外核对</summary>
 
@@ -170,15 +180,21 @@ SOFTWARE.
 
 ## V3 · 角色一呼吸就变脸，哪些地方该动？
 
-**为什么收录**　“呼吸自然一点”可以拆成三条模型能分别处理的动作规则。脸随头走，落地的脚不动，围巾末梢慢半拍。
+> **为什么收录**　每帧重画五官，角色一呼吸就可能变脸。可以把动作拆给模型和合成脚本，脸随头走、脚踩稳、围巾末梢慢半拍。改版后三个角色的身体下部都有更多像素动了，脸是否稳定还得逐帧看。
 
-**2026-12-29 三角色实测 · [作者记录的 11 种失败及修法](https://github.com/0x0funky/agent-sprite-forge/blob/256edaa4b401be93ebe910601af25c0a0df25a51/skills/generate2dsprite/references/living-idle.md#9-what-went-wrong-before)** · [观看 v1.2.0 发布演示](https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.2.0) · Codex CLI，具体绘图模型未注明。
+2026-12-29 三角色实测 · [作者记录的 11 种失败及修法](https://github.com/0x0funky/agent-sprite-forge/blob/256edaa4b401be93ebe910601af25c0a0df25a51/skills/generate2dsprite/references/living-idle.md#9-what-went-wrong-before) · [观看 v1.2.0 发布演示](https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.2.0) · Codex CLI，具体绘图模型未注明。
 
-**脸为什么闪**　每帧重画五官，细微差异连起来就会闪。作者在[失败复盘](https://github.com/0x0funky/agent-sprite-forge/blob/256edaa4b401be93ebe910601af25c0a0df25a51/skills/generate2dsprite/references/living-idle.md#9-what-went-wrong-before)里写 “make the head a part”，把头单独做成一个部件，移动时沿用原脸。
+### 看演示时盯住三个地方
 
-**看演示时盯住三个地方**　逐帧跟着脸上一个点，看它相对五官有没有漂移。脚踩地且没被遮住时要稳，围巾根部跟着身体动，末梢稍后才跟上。
+1. **脸随头走。** 作者在[失败复盘](https://github.com/0x0funky/agent-sprite-forge/blob/256edaa4b401be93ebe910601af25c0a0df25a51/skills/generate2dsprite/references/living-idle.md#9-what-went-wrong-before)里写 “make the head a part”。把头单独做成部件，移动时沿用原脸。盯住脸上一个点，看它相对五官有没有漂移。
+2. **脚踩稳。** 只固定着地且没被遮住的脚。另一条腿从前面经过时，别把后脚又盖到前面。
+3. **围巾晚一点。** 根部跟着身体走，末梢稍后才跟上，避免所有部位像玩具一样同步晃动。
 
-**结果**　复用同批画稿合成后，战士身体下部发生变化的像素占比从 0% 到 82%。这个数只能说明更多位置动过，无法证明脸不闪、脚不滑。
+### 三个角色改完后，哪里动得更多？
+
+战士和石巨人先由作者手工合成，再由脚本复用同批画稿。只有狼从头走完工具流程。
+
+按身体下部发生变化的像素占比看，战士从 0% 到 82%，石巨人从 12% 到 80%，狼从 0% 到 87%。这项统计只看哪些位置动过，没测同一模型有无这份指南的差别。
 
 <details><summary>验收方法、三个角色的数据与局限</summary>
 
@@ -204,17 +220,22 @@ SOFTWARE.
 
 ## V4 · 水纹循环时，怎样让亮点不突然跳位？
 
-**为什么收录**　水纹总要回到起点，关键在于让它在看不见时回去。这条工程经验可以用来考模型能否选对重置时机。
+> **为什么收录**　水纹回到起点时，亮点会突然跳位。开发者等一层完全淡出再重置，维护者在河流和熔岩里看到的跳闪减少。这条经验可用来考模型能否找准重置水纹的那一帧。
 
-**2026-12-27 提交 · [neobossa 的同屏对照与补丁 #24](https://github.com/0x0funky/agent-sprite-forge/pull/24)** · 12-29 合入 · [v1.2.1 发布说明](https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.2.1)
+2026-12-27 提交 · [neobossa 的同屏对照与补丁 #24](https://github.com/0x0funky/agent-sprite-forge/pull/24) · 12-29 合入 · [v1.2.1 发布说明](https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.2.1)
 
-桥下两层水纹已经错开滚动，但切换太突然，亮点仍会跳位。开发者让两层交替淡入淡出，等其中一层完全透明才把它移回起点。
+### 看第 1–2 秒桥下的亮点
 
-**看下面动图第 1–2 秒桥下的亮点。** 同一镜头、同一时刻，左边是旧版，右边开启了平滑模式。维护者另在河流和熔岩里看到跳闪减少。关闭选项后，作者抽查的 17 帧与旧版逐像素一致。
+- **左边，旧版。** 两层水纹已经错开滚动，但切换太突然，亮点仍会跳位。
+- **右边，平滑模式。** 两层水纹交替淡入淡出。等一层完全透明才移回起点，此时另一层仍在流动。
 
 [![neobossa 的同屏演示，左边默认水纹，右边开启平滑模式](https://raw.githubusercontent.com/neobossa/agent-sprite-forge/53ab1447649cb2d7e6f4bd71951ef730fe3a71e7/water-comparison.gif)](https://github.com/0x0funky/agent-sprite-forge/pull/24)
 
-[动图来源 · neobossa 在 PR 中提供的原图](https://github.com/0x0funky/agent-sprite-forge/pull/24)。
+[neobossa 的同屏动图](https://github.com/0x0funky/agent-sprite-forge/pull/24) · 同一镜头，同一时刻。
+
+### 怎样验证效果，又不改坏旧地图？
+
+开启后，维护者另用自己的地图目测河流和熔岩，跳闪明显减少。关闭后，作者抽查 17 帧，与旧版逐像素一致。这是整项工程改动的结果，尚未拿它测试模型。
 
 <details><summary>实现与对照条件 · 维护者复查与下游采纳</summary>
 
