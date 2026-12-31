@@ -112,7 +112,7 @@ SOFTWARE.
 
 ## V2 · 手机上能看到紧急电话，点下去会拨对吗？
 
-> **为什么收录**　模型交付手机网页前，要分别核对紧急号码能否读到、按钮能否点击、链接能否拨对。作者首轮看到 15 页都有入口，只有 14 页能直接读到号码。本库另查两轮 30 页源码，发现两页显示正确，拨号链接却多了一个 0。
+> **为什么收录**　紧急号码看起来正确，拨号链接却可能多一位。首轮 15 页都有入口，14 页首屏能读到号码。本库另查两轮 30 页源码，发现 Sonnet 5.5 的两页拨号目标多了一个 0。逐位核对是可用的验收办法，尚未测过模型照做后能否避免出错。
 
 2026-11-24 首发 · [Szymon Berski 的实测复盘](https://spoko.space/blog/design-skills-for-ai-agents-tested/) · [两轮截图](https://spokospace.github.io/ai-design-skills-test/) · 两轮实验均在 11 月，12-22 更新文章。
 
@@ -130,7 +130,7 @@ SOFTWARE.
 
 ### 本库查拨号链接，点下去会拨哪个号？
 
-把按钮文字和链接里的号码分别与题面逐位核对。首轮 Sonnet 5.5 的 Impeccable 和 emil-design-eng 两页，链接都多了一个 0，自动无障碍检查却都没报错。这里只核对源码，未拨号。
+把按钮文字和链接里的号码分别与题面逐位核对。首轮 Sonnet 5.5 的 Impeccable 和 emil-design-eng 两页，链接都多了一个 0，自动无障碍检查却都没报错。题面去空格后应为 `+48000000999`，两份源码都写成了 `+480000000999`。没有实际拨号，也没测增加逐位核对这一步能否修复。
 
 <details><summary>原作者的设计建议和本站额外核对</summary>
 
@@ -158,7 +158,7 @@ SOFTWARE.
 
 合并[第一轮](https://github.com/spokospace/ai-design-skills-test/blob/50bd2154bcd6872a85274bd3f86d161597819ced/results.json)和[第二轮](https://github.com/spokospace/ai-design-skills-test/blob/50bd2154bcd6872a85274bd3f86d161597819ced/results-2.json)，保留跨轮同名记录。只取 `id` 前缀为 `fable-5-2`、`sonnet-5-5`、`opus-5-5` 且后缀为表内五种条件（无技能为 `none`）的记录，排除 ponytail。每组 3 个模型 × 2 轮。
 
-取 `log.durationMin` 中位数，50 分钟超时也计入，不能解读为完工中位数。联合门槛要求 `log.ok` 为真，且 `axe.desktop.violations` 和 `axe.mobile.violations` 两数组均为空（1440 与 390 px）。仅复算公开日志。
+取 `log.durationMin` 中位数，50 分钟超时也计入。emil 首轮三条记的是代理运行时间，次轮三条和其他组用的是墙钟时间，不能据此给各组完工速度排名。联合门槛要求 `log.ok` 为真，且 `axe.desktop.violations` 和 `axe.mobile.violations` 两数组均为空（1440 与 390 px）。仅复算公开日志。
 
 </details>
 
@@ -180,7 +180,7 @@ SOFTWARE.
 
 ## V3 · 角色一呼吸就变脸，哪些地方该动？
 
-> **为什么收录**　每帧重画五官，角色一呼吸就可能变脸。可以把动作拆给模型和合成脚本，脸随头走、脚踩稳、围巾末梢慢半拍。改版后三个角色的身体下部都有更多像素动了，脸是否稳定还得逐帧看。
+> **为什么收录**　每帧重画五官，角色呼吸时就可能变脸。作者让原脸随头移动、脚踩稳、围巾末梢慢半拍。改版后三个角色的身体下部都有更多像素动了。尚未量过脸是否更稳定，也没有同模型对照。
 
 2026-12-29 三角色实测 · [作者记录的 11 种失败及修法](https://github.com/0x0funky/agent-sprite-forge/blob/256edaa4b401be93ebe910601af25c0a0df25a51/skills/generate2dsprite/references/living-idle.md#9-what-went-wrong-before) · [观看 v1.2.0 发布演示](https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.2.0) · Codex CLI，具体绘图模型未注明。
 
@@ -253,7 +253,7 @@ SOFTWARE.
 
 ## V5 · 写评论时，能看出自己在说页面上的哪一块吗？
 
-> **为什么收录**　给网页上的某个元素留评论，光把输入框画得利落，还可能找不到评论对象。给 Opus 5.5 加上针对产品调整的设计指南后，它把对象和输入框连在一起。设计师认为指向更清楚，但占用的空间也更大。
+> **为什么收录**　给网页元素留评论，输入框更利落也可能看不出在说哪儿。加上提醒先找产品独特动作的设计指南，Opus 5.5 用气泡和描边把评论连回对象。设计师认为指向更清楚，但占用空间更大。两版各做了一次。
 
 2026-12-18 发布 · [Dianne Alter 的 Carrot 实测，见 Test 1](https://designproject.io/blog/claude-skills-for-designers/) · [作者演示](https://www.youtube.com/watch?v=Mi7Ljg5rdHo)
 
@@ -264,7 +264,7 @@ SOFTWARE.
 ### 看同一张截图改出的两个版本
 
 - **无技能**　框变小、头像去掉，发送键用强调色。评论对象和输入框的关系仍要靠用户自己记。
-- **加定制的 frontend-design**　框内显示对象，气泡尾巴指向标记，原页面上的对应元素也用强调色描边。三处线索指向同一个地方。
+- **加定制的 frontend-design**　框内显示对象，气泡尾巴指向标记，原页面上的对应元素也用强调色描边。三处线索指向同一个地方。指南要求先找出产品独有的动作，具体的描边和气泡由模型设计。
 
 <details><summary>比较条件与设计师反馈</summary>
 
@@ -280,7 +280,7 @@ SOFTWARE.
 
 ## V6 · 按 Tab 后找不到光标，为什么只查按钮会漏掉问题？
 
-> **为什么收录**　键盘用户看不出选中了哪个按钮，原因可能藏在另一份样式表里。让模型沿页面追到共享样式，跨文件审查更稳定。问题都在指定文件时，原模型已经能查全。
+> **为什么收录**　按 Tab 看不到焦点，原因可能藏在共享样式里。Sonnet 5.5 加审查插件后，一道跨文件的落地页题三次都满分。另一道跨文件题两组得分范围相同。插件还会多读文件，成本上升。
 
 2026-11-26 成绩公开 · [GUIdance 的 12 题对照](https://github.com/Sladeck/GUIdance/blob/7e7107509900764f51629ac9d4a67743cd1a5a40/docs/benchmarks.md#by-test) · [作者的审查步骤](https://github.com/Sladeck/GUIdance/blob/7e7107509900764f51629ac9d4a67743cd1a5a40/skills/guidance/commands/review.md#L9-L13)
 
@@ -299,11 +299,13 @@ SOFTWARE.
 | 落地页，21 处散在 HTML 和 CSS | 19.5–54 / 55 | **55 / 55** |
 | 键盘与指针，14 处全在指定文件 | 39 / 39 | 39 / 39 |
 
-无插件组只有一次读了落地页样式表，那次拿到 54 分。这提示读对文件可能比补一条检查常识更重要。
+无插件组只有一次读了落地页样式表，那次拿到 54 分。这提示找对文件很重要。55 分覆盖 21 个问题，不能据此断定无插件时漏掉的就是焦点框。
+
+另一个跨文件的 Vue 页面，两组都在 **33–36/36**。作者报告，整套测试中启用插件的单题成本是原来的 **2–17 倍**，未单列这道落地页题的倍数。
 
 <details><summary>版本、代价与同行反馈</summary>
 
-[作者公布的成绩](https://github.com/Sladeck/GUIdance/commit/232610dcb)来自自制项目和固定答案。插件第一轮在 1.6.0 至 1.10.0 之间，后两轮为 1.10.1。作者报告加插件后每题成本约为原来的 2–17 倍。整套插件还会读规则、写报告，不能单独估算读 CSS 的贡献。
+[作者公布的成绩](https://github.com/Sladeck/GUIdance/commit/232610dcb)来自自制项目和固定答案。插件第一轮在 1.6.0 至 1.10.0 之间，后两轮为 1.10.1。整套插件还会读规则、写报告，不能单独估算读 CSS 的贡献。
 
 2026-12-31 查，[项目](https://github.com/Sladeck/GUIdance)有 62 颗星、7 个派生仓库。[外部审查意见](https://github.com/Sladeck/GUIdance/issues/1)涉及对话框焦点等细节，没有复测上表成绩。
 
@@ -315,7 +317,7 @@ SOFTWARE.
 
 ## V7 · 换成阿拉伯语，侧边工具栏也该翻到另一边吗？
 
-> **为什么收录**　照片编辑器要支持从右向左阅读。模型原本就知道别把一切镜像，却答不准这个机型的工具栏该放哪边。查过设备指南后，它能说清哪些控件得和摄像头保持固定的相对位置。
+> **为什么收录**　GPT-6.1 Sol 已知道硬件相关控件不能跟着语言随意换边，缺的是 iPhone Duo 外屏工具栏的具体规范。给本地指南后，这道题从半分到满分，另一道订阅题却漏掉了订阅名称。
 
 2026-11-10 新加坡时间实测 · [作者的 15 题成绩](https://github.com/AyushRajSinghParihar/apple-human-interface-skills/blob/223d32eed2d21409fee2cc93b2615ec4f3273b32/quality/results/v1.1-task/SUMMARY.md) · [Apple 原始设计规范](https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo)
 
@@ -323,16 +325,16 @@ SOFTWARE.
 
 这道题要求审查 iPhone Duo 照片编辑器的设计方案。对照作者公开的两份回答。
 
-- [无指南](https://github.com/AyushRajSinghParihar/apple-human-interface-skills/blob/223d32eed2d21409fee2cc93b2615ec4f3273b32/quality/results/v1.1-task/runs/h11-iphone-duo-editor.without.md)　建议按系统习惯布置控件，说明设备细节还需核实。
+- [无指南](https://github.com/AyushRajSinghParihar/apple-human-interface-skills/blob/223d32eed2d21409fee2cc93b2615ec4f3273b32/quality/results/v1.1-task/runs/h11-iphone-duo-editor.without.md)　明确提醒，受硬件或人体工学约束的工具栏不要自动换边，但没有把握该机型的规定。
 - [有指南](https://github.com/AyushRajSinghParihar/apple-human-interface-skills/blob/223d32eed2d21409fee2cc93b2615ec4f3273b32/quality/results/v1.1-task/runs/h11-iphone-duo-editor.with.md)　外屏工具栏沿侧边竖排。阅读顺序可以随语言改变，和硬件对齐的竖排控件仍留在同一物理侧。
 
 ### 哪些题改善，哪些题退步？
 
-Codex CLI 0.166.0 使用 gpt-6.1-sol，关闭联网搜索。15 题每组各答一次。按作者的两项标准，编辑器题从 0.5 分升至 1 分，订阅页题却从 1 分降到 0.5 分，加指南后遗漏订阅名称。整体均分 **0.83 → 0.93**，满分 1 分。
+Codex CLI 0.166.0 使用 gpt-6.1-sol，关闭联网搜索。15 题每组各答一次。按作者的两项标准，编辑器题从 0.5 分升至 1 分，订阅页题却从 1 分降到 0.5 分，加指南后遗漏订阅名称。15 题里 4 题升分、10 题持平、1 题退步。整体均分 **0.83 → 0.93**，满分 1 分。输入 token 中位数从 12,935 增至 86,363。
 
 <details><summary>评分、上下文开销与受众反馈</summary>
 
-[判分标准](https://github.com/AyushRajSinghParihar/apple-human-interface-skills/blob/223d32eed2d21409fee2cc93b2615ec4f3273b32/quality/evals/task/h11-iphone-duo-editor/graders/findings.md)由作者编写，Codex 匿名评判、三次投票。按 30 份记录复核，主要问题通过数从 14/15 到 15/15，细节从 11/15 到 13/15。输入 token 中位数从 12,935 到 86,363。测的是设计答复，没做真机可用性测试。
+[判分标准](https://github.com/AyushRajSinghParihar/apple-human-interface-skills/blob/223d32eed2d21409fee2cc93b2615ec4f3273b32/quality/evals/task/h11-iphone-duo-editor/graders/findings.md)由作者编写，Codex 匿名评判、三次投票。按 30 份记录复核，主要问题通过数从 14/15 到 15/15，细节从 11/15 到 13/15。测的是设计答复，没做真机可用性测试。
 
 2026-12-31 查，[项目](https://github.com/AyushRajSinghParihar/apple-human-interface-skills)有 31 颗星、3 个派生仓库，未见独立复测。
 
@@ -342,9 +344,9 @@ Codex CLI 0.166.0 使用 gpt-6.1-sol，关闭联网搜索。15 题每组各答�
 
 <a id="v8"></a>
 
-## V8 · 同一份设计指南，改账单页加分，新建咖啡页却减分？
+## V8 · 咖啡页掉了 2.8 分，有多少扣在页面上？
 
-> **为什么收录**　同一模型加同一套设计规则，改旧页面和从零做页面，结果方向相反。账单页拆掉层层套卡后得分提高，咖啡页却出现大块留空、字标难认等问题。
+> **为什么收录**　给 Sonnet 5.5 加同一份设计指南，账单页减少了冗余，咖啡页却更难读。把模型对工作的文字回复单列，账单页的页面三项均分从 23 升至 25，咖啡页从 21.8 降至 21，满分 30。
 
 2026-12-13 实测 · 12-14 发布 · [Kacper K. 的三题对照](https://vairalist.pl/en/articles/impeccable-skill-test-claude-code) · [30 次运行记录](https://vairalist.pl/dane/testy-skilli/impeccable-test-skilla-claude-code-2026-12-13/przebiegi.json)
 
@@ -352,16 +354,20 @@ Codex CLI 0.166.0 使用 gpt-6.1-sol，关闭联网搜索。15 题每组各答�
 
 [Impeccable 的设计规则](https://github.com/pbakaus/impeccable/blob/d5d8b7526ed8818e8715ae446ed60dc3d949c900/.claude/skills/impeccable/SKILL.md)区分日常操作与品牌表达。作者让 Claude Sonnet 5.5 按同一份英文需求分别使用或不使用指南。
 
-- **改现有账单页**　去掉紫色渐变和层层嵌套的卡片，把指标排成一行，拉开表格主次。加指南后 5 次都超过无指南组的最高分 32。
-- **新建咖啡品牌页**　橙蓝色块更抢眼，但有的首屏空了大片，手写的矢量字标也难认。视觉个性和信息可读性要分开验。
+- **改现有账单页**　去掉紫色渐变和层层嵌套的卡片，把指标排成一行，拉开表格主次。减少冗余这一项均分从 6.2 升到 7.8。按含文字回复的总分，5 次都超过无指南组的最高分 32。
+- **新建咖啡品牌页**　橙蓝色块更抢眼，但有的首屏空了大片，手写的矢量字标也难认。减少冗余一项从 6 升到 8，可读性却从 7.8 降到 6.6。
 
-### 三道题不能只看总平均
+### 把页面和模型的回复分开看
 
-| 每题各 5 次，满分 40 | 无指南 | 加指南 |
-|---|---:|---:|
-| 账单页改版 | 31.0 | 34.0 |
-| 新咖啡页 | 30.8 | 28.0 |
-| API 文档页 | 32.4 | 33.2 |
+原评分中，正确性与适配、可读性与层级、减少冗余、回复清晰度各占 10 分。本库按原始记录另加总前三项，衡量页面表现，不能当作纯审美分。每格是无指南 → 加指南，各 5 次的均分。
+
+| 任务 | 页面三项 / 30 | 文字回复 / 10 | 原总分 / 40 |
+|---|---:|---:|---:|
+| 账单页改版 | 23 → 25 | 8 → 9 | 31 → 34 |
+| 新咖啡页 | 21.8 → 21 | 9 → 7 | 30.8 → 28 |
+| API 文档页 | 24.4 → 24.2 | 8 → 9 | 32.4 → 33.2 |
+
+咖啡页少了 2.8 分，文字回复就占了 2 分。API 文档页总分多了 0.8，扣除回复后三项反而少了 0.2。
 
 30 次功能检查全过。作者另查 1440 像素宽的页面，出现对比度问题的从 1/15 增至 7/15。
 
@@ -379,7 +385,7 @@ Codex CLI 0.166.0 使用 gpt-6.1-sol，关闭联网搜索。15 题每组各答�
 
 ## V9 · 大风将至，租船柜台先看营收还是先通知顾客？
 
-> **为什么收录**　大风会影响三笔租船订单，值班人员要立刻看清谁还没收到通知。同一模型加 unslop 后把对象、状态和操作放在一起，三次首屏盲排都第一。另一个版本把预警挤到屏幕下方，还误报短信已发。
+> **为什么收录**　大风要来了，柜员先要知道哪些顾客还没收到通知。Sonnet 5.6 加 unslop 后把名单、状态和操作放在一起，这一版首屏三次匿名排序都第一。同一模型的另一版只改了页面状态，却显示短信已发。
 
 2026-12-26 实测 · [Founden 实测复盘](https://founden.ai/articles/claude-code-design-skills-on-github-7-tested-2026) · [交互对照，选 App](https://founden-bot.github.io/ai-app-builder-benchmarks-2027/claude-code-design-skills/)
 
@@ -395,11 +401,13 @@ Codex CLI 0.166.0 使用 gpt-6.1-sol，关闭联网搜索。15 题每组各答�
 
 ### 排名能说明什么？
 
-Claude Opus 5.6 看匿名的电脑和手机首屏，把同一批画面打乱顺序排了三次。它没看按钮点完发生了什么。作者另试了交互，本库也核对了三个样页的代码。排名能反映首屏信息层级，不能证明通知送达或柜员处理得更快。
+Claude Opus 5.6 看匿名的电脑和手机首屏，把同一批画面打乱顺序排了三次。每版只生成一次。它没看按钮点完发生了什么。作者另试了交互，本库也核对了三个样页的代码。排名反映评审对首屏的偏好，不能证明通知送达或柜员处理得更快。
+
+无技能和 unslop 两组都只能读写文件。加资料包后，这次生成从 63 秒增到 101 秒，桌面和手机还各出现一处定义列表格式问题。UI UX Pro Max 另拿到了预先搜索的资料。
 
 <details><summary>工具限制、复核记录与受众反馈</summary>
 
-[实验记录](https://github.com/founden-bot/ai-app-builder-benchmarks-2027/tree/22a2af8930b3f1bbf41e1a474e361b0142ef3e46/claude-code-design-skills)含 16 份成品。生成环节使用 Claude Code、中等推理力度、独立会话，只能读写文件。UI UX Pro Max 另得到了事先运行搜索工具的结果。[原始数据](https://github.com/founden-bot/ai-app-builder-benchmarks-2027/blob/22a2af8930b3f1bbf41e1a474e361b0142ef3e46/claude-code-design-skills/results/results.json)中，上表三版应用耗时依次为 63、101、106 秒。
+[实验记录](https://github.com/founden-bot/ai-app-builder-benchmarks-2027/tree/22a2af8930b3f1bbf41e1a474e361b0142ef3e46/claude-code-design-skills)含 16 份成品。生成环节使用 Claude Code、中等推理力度、独立会话，只能读写文件。[原始数据](https://github.com/founden-bot/ai-app-builder-benchmarks-2027/blob/22a2af8930b3f1bbf41e1a474e361b0142ef3e46/claude-code-design-skills/results/results.json)中，上表三版应用耗时依次为 63、101、106 秒。
 
 2026-12-31 查，发布数据的项目为 0 星、0 个派生仓库。这是外部团队使用多份指南的对比，没有门店实测。每版只有一次生成，没单测把按钮移到顶部的效果。
 
@@ -409,8 +417,8 @@ Claude Opus 5.6 看匿名的电脑和手机首屏，把同一批画面打乱顺�
 
 <a id="test"></a>
 
-## Next blind test · 把判断和工具拆开
+## Next blind test · 区分信息、工具和实际使用效果
 
-**先测网页。** 换一组未见过的住房简报，固定模型、预算和素材，随机给中性说明或一句设计判断“手机首屏同时露出号码和拨号入口”。隐藏来源和耗时，把页面随机分给不知组别的读者，避免同一人记住答案。先测抄对号码的时间、错误与本栋停水通知查找成功率，再单独做美感盲选。保留超时和失败页。
+**先测网页。** 换一组未见过的住房简报，固定模型、预算和素材，随机给中性说明或一句设计判断“手机首屏同时露出号码和拨号入口”。隐藏来源和耗时，把页面随机分给不知组别的读者，避免同一人记住答案。先逐位对照题面、显示号码与拨号目标，再测抄对号码的时间、错误与本栋停水通知查找成功率，再单独做美感盲选。保留超时和失败页。
 
 **再测取景。** 将有无文字指南和有无取景工具交叉成四组。换新物体，独占同一机器，顺序随机，每题多次。按题报告全过率、耗时中位数和匿名构图偏好。若只有开放工具时才变快，就把结论限定为工具节省了计算时间。
