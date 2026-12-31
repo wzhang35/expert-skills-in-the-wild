@@ -1,6 +1,6 @@
 # Visual design · 视觉设计
 
-[← All cases](README.md) · [Blender](#v1) · [网页](#v2) · [角色待机](#v3) · [水面](#v4) · [盲测方案](#test)
+[← All cases](README.md) · [Blender](#v1) · [网页](#v2) · [角色待机](#v3) · [水面](#v4) · [评论定位](#v5) · [样式追踪](#v6) · [硬件对齐](#v7) · [改版取舍](#v8) · [柜台首屏](#v9) · [盲测方案](#test)
 
 <a id="v1"></a>
 
@@ -248,6 +248,164 @@ SOFTWARE.
 </details>
 
 [讨论 V4](https://github.com/wzhang35/expert-skills-in-the-wild/issues/new?title=%5BV4%5D%20Water%20motion) · 只给模型故障录像和“透明时再回绕”的提示，能否在新地图上减少跳闪，同时守住帧耗预算？
+
+<a id="v5"></a>
+
+## V5 · 写评论时，能看出自己在说页面上的哪一块吗？
+
+> **为什么收录**　给网页上的某个元素留评论，光把输入框画得利落，还可能找不到评论对象。给 Opus 5.5 加上针对产品调整的设计指南后，它把对象和输入框连在一起。设计师认为指向更清楚，但占用的空间也更大。
+
+2026-12-18 发布 · [Dianne Alter 的 Carrot 实测，见 Test 1](https://designproject.io/blog/claude-skills-for-designers/) · [作者演示](https://www.youtube.com/watch?v=Mi7Ljg5rdHo)
+
+### 设计师加了哪一步？
+
+在套用常见布局前，先找这款产品独有的动作。Carrot 让人直接在网页上指出哪里需要改。用户打字时，仍要知道刚才点中了什么。
+
+### 看同一张截图改出的两个版本
+
+- **无技能**　框变小、头像去掉，发送键用强调色。评论对象和输入框的关系仍要靠用户自己记。
+- **加定制的 frontend-design**　框内显示对象，气泡尾巴指向标记，原页面上的对应元素也用强调色描边。三处线索指向同一个地方。
+
+<details><summary>比较条件与设计师反馈</summary>
+
+作者在 Conductor 中用 Claude Opus 5.5，以同一张产品截图和相同任务在 Paper 里各做一版。两版都沿用现有组件和配色。她为项目调整了技能，并表示愿意保留它。这个评价来自产品设计者，没有测真实用户点错对象的比例，也没单独测描边。
+
+2026-12-31 查，未见该文章公开阅读量或独立复测。
+
+</details>
+
+[讨论 V5](https://github.com/wzhang35/expert-skills-in-the-wild/issues/new?title=%5BV5%5D%20) · 把页面换成几个外观相似的按钮，哪一版能减少评论发错对象的次数？
+
+<a id="v6"></a>
+
+## V6 · 按 Tab 后找不到光标，为什么只查按钮会漏掉问题？
+
+> **为什么收录**　键盘用户看不出选中了哪个按钮，原因可能藏在另一份样式表里。让模型沿页面追到共享样式，跨文件审查更稳定。问题都在指定文件时，原模型已经能查全。
+
+2026-11-26 成绩公开 · [GUIdance 的 12 题对照](https://github.com/Sladeck/GUIdance/blob/7e7107509900764f51629ac9d4a67743cd1a5a40/docs/benchmarks.md#by-test) · [作者的审查步骤](https://github.com/Sladeck/GUIdance/blob/7e7107509900764f51629ac9d4a67743cd1a5a40/skills/guidance/commands/review.md#L9-L13)
+
+### 从症状追到真正生效的规则
+
+在[落地页样例](https://github.com/Sladeck/GUIdance/blob/7e7107509900764f51629ac9d4a67743cd1a5a40/bench/fixtures/review-16-kitchen-sink/style.css#L3)里，一行 `*:focus { outline: none; }` 把所有元素的焦点轮廓都去掉了。只读按钮本身，很难解释为什么按 Tab 看不到选中位置。
+
+插件要求先读项目的主题和共用样式，再确认页面实际用了哪些组件。报告要能指到受影响的控件和该改的样式定义。
+
+### 什么时候值得多读文件？
+
+同一个 Claude Sonnet 5.5、同样的文件和工具，每边各跑 3 次。下表列出得分范围，三次同分只列一次，分数按问题严重性加权，误报会扣分。
+
+| 作者预埋的问题 | 无插件 | 加 GUIdance |
+|---|---:|---:|
+| 落地页，21 处散在 HTML 和 CSS | 19.5–54 / 55 | **55 / 55** |
+| 键盘与指针，14 处全在指定文件 | 39 / 39 | 39 / 39 |
+
+无插件组只有一次读了落地页样式表，那次拿到 54 分。这提示读对文件可能比补一条检查常识更重要。
+
+<details><summary>版本、代价与同行反馈</summary>
+
+[作者公布的成绩](https://github.com/Sladeck/GUIdance/commit/232610dcb)来自自制项目和固定答案。插件第一轮在 1.6.0 至 1.10.0 之间，后两轮为 1.10.1。作者报告加插件后每题成本约为原来的 2–17 倍。整套插件还会读规则、写报告，不能单独估算读 CSS 的贡献。
+
+2026-12-31 查，[项目](https://github.com/Sladeck/GUIdance)有 62 颗星、7 个派生仓库。[外部审查意见](https://github.com/Sladeck/GUIdance/issues/1)涉及对话框焦点等细节，没有复测上表成绩。
+
+</details>
+
+[讨论 V6](https://github.com/wzhang35/expert-skills-in-the-wild/issues/new?title=%5BV6%5D%20) · 如果只告诉模型“沿着页面找到生效的样式”，能否用更少的读取次数达到相同稳定性？
+
+<a id="v7"></a>
+
+## V7 · 换成阿拉伯语，侧边工具栏也该翻到另一边吗？
+
+> **为什么收录**　照片编辑器要支持从右向左阅读。模型原本就知道别把一切镜像，却答不准这个机型的工具栏该放哪边。查过设备指南后，它能说清哪些控件得和摄像头保持固定的相对位置。
+
+2026-11-10 新加坡时间实测 · [作者的 15 题成绩](https://github.com/AyushRajSinghParihar/apple-human-interface-skills/blob/223d32eed2d21409fee2cc93b2615ec4f3273b32/quality/results/v1.1-task/SUMMARY.md) · [Apple 原始设计规范](https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo)
+
+### 先看控件跟谁对齐
+
+这道题要求审查 iPhone Duo 照片编辑器的设计方案。对照作者公开的两份回答。
+
+- [无指南](https://github.com/AyushRajSinghParihar/apple-human-interface-skills/blob/223d32eed2d21409fee2cc93b2615ec4f3273b32/quality/results/v1.1-task/runs/h11-iphone-duo-editor.without.md)　建议按系统习惯布置控件，说明设备细节还需核实。
+- [有指南](https://github.com/AyushRajSinghParihar/apple-human-interface-skills/blob/223d32eed2d21409fee2cc93b2615ec4f3273b32/quality/results/v1.1-task/runs/h11-iphone-duo-editor.with.md)　外屏工具栏沿侧边竖排。阅读顺序可以随语言改变，和硬件对齐的竖排控件仍留在同一物理侧。
+
+### 哪些题改善，哪些题退步？
+
+Codex CLI 0.166.0 使用 gpt-6.1-sol，关闭联网搜索。15 题每组各答一次。按作者的两项标准，编辑器题从 0.5 分升至 1 分，订阅页题却从 1 分降到 0.5 分，加指南后遗漏订阅名称。整体均分 **0.83 → 0.93**，满分 1 分。
+
+<details><summary>评分、上下文开销与受众反馈</summary>
+
+[判分标准](https://github.com/AyushRajSinghParihar/apple-human-interface-skills/blob/223d32eed2d21409fee2cc93b2615ec4f3273b32/quality/evals/task/h11-iphone-duo-editor/graders/findings.md)由作者编写，Codex 匿名评判、三次投票。按 30 份记录复核，主要问题通过数从 14/15 到 15/15，细节从 11/15 到 13/15。输入 token 中位数从 12,935 到 86,363。测的是设计答复，没做真机可用性测试。
+
+2026-12-31 查，[项目](https://github.com/AyushRajSinghParihar/apple-human-interface-skills)有 31 颗星、3 个派生仓库，未见独立复测。
+
+</details>
+
+[讨论 V7](https://github.com/wzhang35/expert-skills-in-the-wild/issues/new?title=%5BV7%5D%20) · 只给设备相关的那一页规范，能保住细节得分并减少其他遗漏吗？
+
+<a id="v8"></a>
+
+## V8 · 同一份设计指南，改账单页加分，新建咖啡页却减分？
+
+> **为什么收录**　同一模型加同一套设计规则，改旧页面和从零做页面，结果方向相反。账单页拆掉层层套卡后得分提高，咖啡页却出现大块留空、字标难认等问题。
+
+2026-12-13 实测 · 12-14 发布 · [Kacper K. 的三题对照](https://vairalist.pl/en/articles/impeccable-skill-test-claude-code) · [30 次运行记录](https://vairalist.pl/dane/testy-skilli/impeccable-test-skilla-claude-code-2026-12-13/przebiegi.json)
+
+### 先看访客来做什么
+
+[Impeccable 的设计规则](https://github.com/pbakaus/impeccable/blob/d5d8b7526ed8818e8715ae446ed60dc3d949c900/.claude/skills/impeccable/SKILL.md)区分日常操作与品牌表达。作者让 Claude Sonnet 5.5 按同一份英文需求分别使用或不使用指南。
+
+- **改现有账单页**　去掉紫色渐变和层层嵌套的卡片，把指标排成一行，拉开表格主次。加指南后 5 次都超过无指南组的最高分 32。
+- **新建咖啡品牌页**　橙蓝色块更抢眼，但有的首屏空了大片，手写的矢量字标也难认。视觉个性和信息可读性要分开验。
+
+### 三道题不能只看总平均
+
+| 每题各 5 次，满分 40 | 无指南 | 加指南 |
+|---|---:|---:|
+| 账单页改版 | 31.0 | 34.0 |
+| 新咖啡页 | 30.8 | 28.0 |
+| API 文档页 | 32.4 | 33.2 |
+
+30 次功能检查全过。作者另查 1440 像素宽的页面，出现对比度问题的从 1/15 增至 7/15。
+
+<details><summary>评测条件、成本与外部使用情况</summary>
+
+这是外部使用者测试 Impeccable 4.13.8 的结果。Claude Code 2.1.330 禁止运行命令、在线检索和生成中预览，主要用文字规则。另一模型匿名看截图和文本评分，未公布评分模型名。对比度页数来自正文，未列在逐次评分文件中。
+
+按公开记录复算，两组各 15 次，总均分 31.40 → 31.73，按 API 标价合计约 2.32 → 4.31 美元。2026-12-31 查，未见该文公开阅读数或真实访客测评。
+
+</details>
+
+[讨论 V8](https://github.com/wzhang35/expert-skills-in-the-wild/issues/new?title=%5BV8%5D%20) · 保持同样的预览机会，只加一轮成品对比度检查，能否保留改版收益并减少新页面退步？
+
+<a id="v9"></a>
+
+## V9 · 大风将至，租船柜台先看营收还是先通知顾客？
+
+> **为什么收录**　大风会影响三笔租船订单，值班人员要立刻看清谁还没收到通知。同一模型加 unslop 后把对象、状态和操作放在一起，三次首屏盲排都第一。另一个版本把预警挤到屏幕下方，还误报短信已发。
+
+2026-12-26 实测 · [Founden 实测复盘](https://founden.ai/articles/claude-code-design-skills-on-github-7-tested-2026) · [交互对照，选 App](https://founden-bot.github.io/ai-app-builder-benchmarks-2027/claude-code-design-skills/)
+
+### 看三种排法，比较下一步能做什么
+
+同一个 Claude Sonnet 5.6 用两份题面各做 8 版，每版生成一次。这里看虚构的租船柜台。题目已写明要联系三位顾客。把名单、联系进度和按钮放在同一处，是作者从成品中提炼的判断。
+
+| 点开作者原版 | 操作台首屏 | 点通知后 | 三次名次 |
+|---|---|---|---|
+| [无技能](https://founden-bot.github.io/ai-app-builder-benchmarks-2027/claude-code-design-skills/pages/app/none.html) | 两块大提醒挤压时间表 | 标明模拟发送 | 6、3、2 |
+| [unslop](https://founden-bot.github.io/ai-app-builder-benchmarks-2027/claude-code-design-skills/pages/app/unslop.html) | 顶部列出三人、尚未通知和一个入口 | 打开短信应用，仍需人发送 | 1、1、1 |
+| [UI UX Pro Max](https://founden-bot.github.io/ai-app-builder-benchmarks-2027/claude-code-design-skills/pages/app/ui-ux-pro-max.html) | 顶部是汇总数字，大风预警在右下角被截断 | 只改页面状态却显示已发送 | 8、8、8 |
+
+### 排名能说明什么？
+
+Claude Opus 5.6 看匿名的电脑和手机首屏，把同一批画面打乱顺序排了三次。它没看按钮点完发生了什么。作者另试了交互，本库也核对了三个样页的代码。排名能反映首屏信息层级，不能证明通知送达或柜员处理得更快。
+
+<details><summary>工具限制、复核记录与受众反馈</summary>
+
+[实验记录](https://github.com/founden-bot/ai-app-builder-benchmarks-2027/tree/22a2af8930b3f1bbf41e1a474e361b0142ef3e46/claude-code-design-skills)含 16 份成品。生成环节使用 Claude Code、中等推理力度、独立会话，只能读写文件。UI UX Pro Max 另得到了事先运行搜索工具的结果。[原始数据](https://github.com/founden-bot/ai-app-builder-benchmarks-2027/blob/22a2af8930b3f1bbf41e1a474e361b0142ef3e46/claude-code-design-skills/results/results.json)中，上表三版应用耗时依次为 63、101、106 秒。
+
+2026-12-31 查，发布数据的项目为 0 星、0 个派生仓库。这是外部团队使用多份指南的对比，没有门店实测。每版只有一次生成，没单测把按钮移到顶部的效果。
+
+</details>
+
+[讨论 V9](https://github.com/wzhang35/expert-skills-in-the-wild/issues/new?title=%5BV9%5D%20) · 只给模型一条“把对象、状态和操作放在一起”的原则，柜员能否更快找齐三位顾客，并正确分辨通知状态？
 
 <a id="test"></a>
 
