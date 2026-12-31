@@ -6,12 +6,6 @@ What does a practitioner catch that a model still misses? Pick a case, inspect t
 
 **2026-12-31 · 首版粗筛**　如果一个问题最近还在困扰一线操作者，也有同行跟进，相关经验对今天的模型会更有用吗？先选出值得复核的样本。人的判断能带来多少增量，还要靠同一模型有无这条经验的盲测。
 
-| Explore · 领域 | Start here · 先看一组数据 | Try next · 盲测 |
-|---|---|---|
-| [Chip design · 芯片设计](chips.md) | [10 对布局布线结果，谁同时过了两关？](chips.md#c1) | [排错经验能避免误改版图吗？](chips.md#test) |
-| [Visual design · 视觉设计](visual.md) | [6 道 Blender 题](visual.md#v1) · [同一首页做 30 次](visual.md#v2) | [住户能更快找到紧急电话吗？](visual.md#test) |
-| [Embodied AI · 具身智能](robotics.md) | [9 项真机任务，哪些接管值得回看？](robotics.md#r1) | [示范相同，多一句解释有用吗？](robotics.md#test) |
-
 ## Quick scan · 逐案讨论
 
 **C** = Chip design（芯片设计） · **V** = Visual design（视觉设计） · **R** = Robotics（机器人与具身智能）。数字为该领域内的案例序号。
