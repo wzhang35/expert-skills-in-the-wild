@@ -6,27 +6,36 @@
 
 ## R2 · 放咖啡胶囊，机械手什么时候才能松开？
 
-**为什么收录**　示范记录了这次怎么走，人的解释补上了松手条件。起点变了，模型仍有机会根据胶囊和滤托的相对位置作判断。
+> **为什么收录**　教机械臂放咖啡胶囊时，人除了示范怎么走，还解释了**要等胶囊到了滤托上方再松手**。模型把示范和解释归纳成规则，筛选下一步动作，换个起点也可能用得上。整套方法提高了三项真机任务的平均进度，单独这句话的作用还不清楚。
 
-**2026-11-05 论文首发 · [OopsieRecover 作者的真机对照视频](https://robin-lab.cs.utexas.edu/oopsierecover/#robot)** · [看人如何示范](https://robin-lab.cs.utexas.edu/oopsierecover/#method) · [论文图 4](https://arxiv.org/html/2611.08462v1#S4.F4)
+2026-11-05 论文首发 · [OopsieRecover · 看三种方法的真机对照](https://robin-lab.cs.utexas.edu/oopsierecover/#robot) · [论文图 4](https://arxiv.org/html/2611.08462v1#S4.F4)
 
-机械臂要绕开咖啡机盖，把胶囊放进滤托。沿途既要防止碰撞，又不能提前松手。
+### 人怎么教，模型怎么用？
 
-**人补了什么**　[原作者记录的纠正指令](https://robin-lab.cs.utexas.edu/oopsierecover/#t-coffeepod)中有一句 “Open the gripper once the pod is over the filter holder.” 也就是等胶囊到了滤托上方再松手。
+1. **示范。** [操作者接手](https://robin-lab.cs.utexas.edu/oopsierecover/#method)，带着胶囊绕开机盖。关于何时松手，[原话](https://robin-lab.cs.utexas.edu/oopsierecover/#t-coffeepod)是 “Open the gripper once the pod is over the filter holder.”
+2. **回放验证。** 研究者用原录像检查两点。规则能否在人接管前触发？能否把纠正动作排在危险动作前面？
+3. **筛选动作。** 机械臂的控制模型提出几种走法。相同风险再出现时，系统用通过验证的规则排序，优先选更安全的动作。
 
-**模型怎么用**　模型把示范和解释归纳成规则。研究者回放录像，检查规则能否在人接管前触发，并把人的纠正动作排在危险动作之前。执行时，规则帮机械臂在已有候选动作里作选择。
+### 三项真机任务的平均进度
 
-**结果**　三项真机任务中，次优方案平均完成 35.1% 的步骤，整套纠偏方法完成 61.0%。未单测这句解释的作用，同场景换姿态时与原策略的差异也未达显著。
+| 次优方案 | 整套纠偏方法 | 提升 |
+|---:|---:|---:|
+| 35.1% | **61.0%** | 25.9 个百分点 |
 
-[第一轮 · 看人接手绕开机盖](https://robin-lab.cs.utexas.edu/oopsierecover/assets/v/collect-round1.mp4) · [第五轮后 · 留意机械手松开时胶囊的位置](https://robin-lab.cs.utexas.edu/oopsierecover/assets/v/after-5-rounds.mp4)
+表中是平均步骤完成比例，不能推算胶囊单题的成功率。在同一场景中只换姿态时，整套方法与原策略的差异未达统计显著。
 
-<details><summary>规则怎么验收、真机对照与外部讨论</summary>
+### 看两段真机视频
+
+- [第一轮 · 人接手](https://robin-lab.cs.utexas.edu/oopsierecover/assets/v/collect-round1.mp4)　看操作者如何带着胶囊绕开机盖。
+- [第五轮后 · 机械臂执行](https://robin-lab.cs.utexas.edu/oopsierecover/assets/v/after-5-rounds.mp4)　看夹爪张开时，胶囊和滤托的相对位置。
+
+<details><summary>规则验收、实验条件与受众反馈</summary>
 
 [论文的两项检查](https://arxiv.org/html/2611.08462v1#S3.SS3.SSS4)都通过才接受规则。作者为每个任务提供 3–6 条带原因的人工纠正。视觉语言模型生成规则，执行时据此给 OpenPI π0.5 提出的候选动作排序。底层策略保持不变，候选里没有可行动作时，筛选也救不回来。
 
-DROID 真机测试包括放置牛角华夫饼、装咖啡胶囊和物品上架，每项评估 20 回合。对照包括 π0.5 和 HG-DAgger*。平均进度增加 25.9 个百分点。
+DROID 真机测试包括放置牛角华夫饼、装咖啡胶囊和物品上架，每项评估 20 回合。对照包括 π0.5 和 HG-DAgger*。
 
-**证据与局限。** 同场景换姿态的 L1 条件下，与 π0.5 未显著分开。不能从进度推算整项成功率。
+**证据与局限。** 同场景换姿态对应论文的 L1 条件，原策略为 π0.5。没有单独比较同一段示范配上或拿掉这句解释的效果。
 
 **受众与反馈 · 2026-12-31 查。** [alphaXiv 论文页](https://www.alphaxiv.org/abs/2611.08462)显示 209 次浏览。11-09，[Robotics Notebooks](https://github.com/ImChong/Robotics_Notebooks/pull/3551) 收录中英笔记。12-21，[PARIS 的相关工作](https://arxiv.org/html/2612.34830v1#S2.SS1.p1.1)讨论了用语义提示选择动作的做法。两处都是文献讨论，未提供独立真机复测。
 
