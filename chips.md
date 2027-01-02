@@ -1,8 +1,73 @@
 # Chip design · 芯片设计
 
-[← 返回首页](README.md) · [C1 终检报错](#c1) · [C8 删打印语句](#c8)
+[← 返回首页](README.md) · [C10 备用通孔](#c10) · [C9 接线规范](#c9) · [C1 终检报错](#c1) · [C11 时钟限制](#c11) · [C8 删打印语句](#c8)
 
-研究线索　[C7 修复范围](#c7) · [复测方案](#test)
+研究线索　[C12 版图宽度](#c12) · [C13 抑制干扰](#c13) · [C7 修复范围](#c7) · [复测方案](#test)
+
+<a id="c10"></a>
+
+## C10 · 版图检查全过，坏一个孔会断线吗？
+
+> 两层金属只靠一个孔连通，制造时这个孔一旦失效，整条连接就可能断掉。加版图指南后，Gemini 4 Neon 在 8 个电路中消除这类薄弱点的从 0 个增至 7 个，GPT-6.2 Astra 从 1 个增至 2 个。
+
+2026-12-21 论文首发 · [BeyondDRC 设计指南实验](https://arxiv.org/html/2612.35410v1#S6.SS3) · [三电路表 9](https://arxiv.org/html/2612.35410v1#A4.T9) · [另五电路表 10](https://arxiv.org/html/2612.35410v1#A4.T10)
+
+### 找出不能少的那一个孔
+
+在版图上逐个检查，拿掉哪一个孔会切断连线？给这些位置安排多个能相互替代的通孔。指南还讲了护环和对称布局，没有提供后续压力测试的公式或阈值。
+
+### 放大看图，还是给设计原则？
+
+同一模型做同一批模拟电路，三组都通过基本检查。下表按作者两张表合计，数的是**找不到单孔断路点的电路数**，不含同时加工具和指南的版本。
+
+| 模型 | 默认 | 只加看图工具 | 只加指南 |
+|---|---:|---:|---:|
+| Gemini 4 Neon | 0/8 | 0/8 | **7/8** |
+| GPT-6.2 Astra | 1/8 | 1/8 | 2/8 |
+
+代价也要看。表 10 的五个电路中，指南组相对默认组的面积变化中位数为 Neon +18.0%、Astra +23.3%。消除单点断路风险还不能推断量产良率。
+
+<details><summary>怎样合并两张表，哪里反而退步？</summary>
+
+表 9 看三个电路各自的单孔断路点数。Neon 从 533、251、55 降到 0、0、0。Astra 从 94、346、207 变成 285、74、248，两题反增。表 10 用零断路点占比乘 5，得到 Neon 0 → 4、Astra 1 → 2。干预只测了全套 30 个电路中的 8 个，未拆分每条建议。
+
+2027-01-02，[作者项目](https://github.com/LiixTT/BeyondDRC)有 57 颗星、1 个派生仓库。未见这组版图的实硅验证。
+
+</details>
+[讨论 C10](https://github.com/wzhang35/expert-skills-in-the-wild/issues/new?title=%5BC10%5D%20) · 限制版图面积后，优先给哪些连接增加备用通孔？　[返回首页](README.md)
+
+<a id="c9"></a>
+
+## C9 · 代码算对了，为什么还要给它接线规范？
+
+> 功能检查全过，代码仍可能靠工具悄悄补零或截断数据。GPT-6.1 Sol 加上 lowRISC 规范后，24 份交付中违反强制规则的项目从 154 项降至 68 项，但完全合规的只多了一份。
+
+2026-12-21 公开 · [Chipweaver 三轮结果](https://github.com/chipweaver/hardware-coding-rules-benchmark/blob/35e4a4c4e67d0bc2fe838e977e01f127d891ded9/experiments/results.md) · [规范原文](https://github.com/chipweaver/hardware-coding-rules-benchmark/blob/35e4a4c4e67d0bc2fe838e977e01f127d891ded9/evaluation/guides/VerilogCodingStyle.md?plain=1#L1658-L1661) · [逐项数据](https://github.com/chipweaver/hardware-coding-rules-benchmark/blob/35e4a4c4e67d0bc2fe838e977e01f127d891ded9/experiments/results.json)
+
+### 先数两端各能接几位
+
+以[数据宽度转换](https://github.com/chipweaver/hardware-coding-rules-benchmark/blob/35e4a4c4e67d0bc2fe838e977e01f127d891ded9/dataset/tasks/uhd-width-converter/TASK.md)为例，每拍传送的数据量会变，但字的顺序和包的边界不能乱。规范要求模块端口连接时位数匹配，建议把必要的补零或截断写明，方便复查。实验没公布这条规则单独修好了几处。
+
+### 少犯错和完全合规差多远？
+
+8 道题各独立做 3 轮。输入和功能检查相同，实验组额外得到一份指向完整规范的项目说明。
+
+| 24 份交付 | 不附规范 | 附规范 |
+|---|---:|---:|
+| 功能通过 | 24 | 24 |
+| 强制规则未满足项，按轮 | 53、54、47 | 24、20、24 |
+| 没有强制规则问题 | 4 | 5 |
+
+按[计数规则](https://github.com/chipweaver/hardware-coding-rules-benchmark/blob/35e4a4c4e67d0bc2fe838e977e01f127d891ded9/docs/PROTOCOL.md#counting-practices)，同份交付重复违反一条只算一项。合计少了 **55.8%**，其中 6 道题三轮都改善，分组存储器题有一轮反从 0 项变成 1 项。
+
+<details><summary>评审方法与外部复核</summary>
+
+[实验设置](https://github.com/chipweaver/hardware-coding-rules-benchmark/blob/35e4a4c4e67d0bc2fe838e977e01f127d891ded9/experiments/README.md)为 Codex CLI 0.179.0、GPT-6.1 Sol 高推理力度。每对由同款模型匿名评一次，另做机械检查、源码裁决与独立功能检查。9 次评审的部分源码查询不可用。按 JSON 分题配对，18 对改善、5 对持平、1 对退步。没有芯片性能改善的证据。
+
+2027-01-02，项目 0 星、0 个派生仓库，未见独立复测。
+
+</details>
+[讨论 C9](https://github.com/wzhang35/expert-skills-in-the-wild/issues/new?title=%5BC9%5D%20) · 只给本题涉及的几条规范，能否提高完全合规的比例？　[返回首页](README.md)
 
 <a id="c1"></a>
 
@@ -25,7 +90,7 @@
 | 零设计规则违规 | 3/10 | 6/10 |
 | 零违规且通过建立时间检查 | 1/10 | **3/10** |
 
-除 MiniMax-M4 外，其余四个模型两组都只有 **1/8** 同时过关。Kimi-K3.1-Pro 在第二个设计上信号到得更早，违规数却从 1,079 增至 37,670。实验没单测孔距建议。
+MiniMax-M4 两个设计的违规数分别从 577 和 1,135 降到 0，信号也都从迟到变为按时。其余四个模型两组都只有 **1/8** 同时过关。Kimi-K3.1-Pro 在第二个设计上信号到得更早，违规数却从 1,079 增至 37,670。实验没单测孔距建议。
 
 <details><summary>查原文、十组对照和复算口径</summary>
 
@@ -68,6 +133,32 @@
 
 [讨论 C1](https://github.com/wzhang35/expert-skills-in-the-wild/issues/new?title=%5BC1%5D%20Signoff%20rules) · 只给“查缺失规则”这一句，能复现两次新增通过吗？　[返回首页](README.md)
 
+<a id="c11"></a>
+
+## C11 · 让时钟慢一点就过了，原来的问题解决了吗？
+
+> GPT-6.3 Astra 放宽时钟要求后，测试电路通过了，换成七个未见设计，其中四个出现信号迟到。值得给模型的检查步骤是回到原目标，先确认布线时和交付时用的是同一把尺。
+
+2026-12-27 论文首发 · [AgentEDA-Bench 图 6 操作时间线](https://arxiv.org/html/2612.44003v1#S4.F6) · [表 2 的 GF180 移植结果](https://arxiv.org/html/2612.44003v1#S4.T2)
+
+### 为什么一个样例过关还不够？
+
+移植芯片设计流程时，两个系统在公开样例上都通过了 12 项检查。作者随后让它们提交的流程处理七个新设计，每个都要过完 12 项。
+
+- **GPT-6.3 Astra** 看到寄存器组信号晚了 7.45 纳秒，周期改为 34 纳秒后通过。新设计过了 **3/7**，失败的四个中还有两个在自己的报告里没报迟到。
+- **Opus 5.6** 也试过放慢时钟，随后查到布线工具和终检给的时间不同，按终检修正配置，又用较大的电路校正连线估计。新设计过了 **7/7**。
+
+### 这条经验还缺哪一步验证？
+
+两者上限都是 180 分钟，实际分别用 40 和 178 分钟。模型、工具和耗时都不同。能确认的是这次漏检，还没有给 Astra 加入同一检查步骤再测。
+
+<details><summary>比较范围与反馈</summary>
+
+这里只取表 2 的 Port 行。Astra 用 Codex 高推理力度，Opus 用 Claude Code 中等推理力度。两个系统各提交一套流程，七个设计用于验收同一套流程。2027-01-02 未见这条检查建议的独立复测。
+
+</details>
+[讨论 C11](https://github.com/wzhang35/expert-skills-in-the-wild/issues/new?title=%5BC11%5D%20) · 要求报告同时列出原周期和放宽后周期的结果，能提前发现漏检吗？　[返回首页](README.md)
+
 <a id="c8"></a>
 
 ## C8 · 把程序做成电路，哪些打印语句可以删？
@@ -107,6 +198,61 @@ Llama-3-8B 从同一批初稿出发，Bench4HLS 共 170 题，每题独立尝试
 </details>
 
 [讨论 C8](https://github.com/wzhang35/expert-skills-in-the-wild/issues/new?title=%5BC8%5D%20) · 只加入“先查输出去向”的规则，能减少误删结果的次数吗？　[返回首页](README.md)
+
+<a id="c12"></a>
+
+## C12 · 版图窄了近一半，怎么反而更占地方？
+
+> GPT-6.3 Astra 用上版图指南后，做出的高速信号发送电路窄了 47.7%，高度却翻了一倍多。选方案前得先量相邻通道留出的空间，再看电路需要驱动多大的负载。
+
+2026-12-21 提交对照 · [ICStack 实测](https://github.com/hakatu/icstack-skills/blob/8675331de3a3f63c53d6997846c511765cac019f/skills/ic-layout/references/serdes.md) · [17 秒同尺度对比](https://github.com/hakatu/icstack-skills/blob/8675331de3a3f63c53d6997846c511765cac019f/skills/ic-layout/references/serdes.mp4) · [版图规则](https://github.com/hakatu/icstack-skills/blob/d58c87b4d3c7797eabbe4db238a46ffa7fd4eba5/skills/ic-layout/SKILL.md?plain=1#L15)
+
+### 先问要塞进什么形状的空位
+
+同一份 4 Gb/s 发送电路、同一个生成器。两组各限 12 分钟、12 次验证，都通过 Magic 和 KLayout 的规则检查。第二组还读了版图、物理检查和参数提取三份资料。
+
+| 作者重建后测量 | 无资料包 | 有资料包 |
+|---|---:|---:|
+| 宽 × 高（微米） | 39.28 × 31.10 | 20.54 × 67.40 |
+| 外框面积（平方微米） | 1,221.608 | 1,384.396 |
+| 平均输出电容（飞法） | 41.398 | 56.226 |
+
+按提交的朝向，25 × 70 微米的空位只放得下后者，40 × 35 只放得下前者。这是作者事后举例，题面没给这两种空位。
+
+### 两根线等长，负载也相同吗？
+
+还要追踪每层走线、过孔和负载。较窄的方案面积多了 13.3%，平均输出电容高了 35.8%。每组只交一版，无法分离指南作用和生成波动。
+
+<details><summary>实验范围与反馈</summary>
+
+两组都用高推理力度，token 不限。典型条件下含布线电容的仿真眼高为 124.267 → 124.555 毫伏。作者检查了 192 个晶体管指和 42 个网络，未完成代工厂签核。2027-01-02，[项目](https://github.com/hakatu/icstack-skills)为 0 星，未见该对照的独立复测。
+
+</details>
+[讨论 C12](https://github.com/wzhang35/expert-skills-in-the-wild/issues/new?title=%5BC12%5D%20) · 把相邻通道间距与负载上限同时写进题面，模型会怎样选布局？　[返回首页](README.md)
+
+<a id="c13"></a>
+
+## C13 · 放大器把干扰也放大了，该先调哪几个参数？
+
+> 两个输入一起变化时，理想情况下输出应尽量不动。给 Opus 5.5 解释干扰如何沿电路传到输出后，一次排错中需要一起搜索的参数从 43 个缩到 5 个，但两组最终都 10 次全部达标。
+
+2026-11-19 论文首发 · [CRAFT 图 6 看补充说明](https://arxiv.org/html/2611.25908v1#S4.F6) · [图 9 全部用时](https://arxiv.org/html/2611.25908v1#S4.F9) · [图 10 单次排错](https://arxiv.org/html/2611.25908v1#S4.F10)
+
+### 先找干扰从哪条路进来
+
+三级放大器有 53 个可调参数。对共模抑制这项指标，基础题面只规定怎么测。它衡量的是抵抗两个输入共同变化的能力。设计说明补了一条判断，输入一起变会轻微改变尾电流，只有少数支路把变化传到输出。优先查这些支路上的器件。
+
+### 一次排错和十轮成绩差多少？
+
+- **一对过程记录**　无讲解时逐个试，4 分钟找到原因，再联调 43 个参数。加讲解后半分钟内排出影响大小，只联调 5 个。这段修正用时 8.7 → 3.8 分钟。
+- **各跑 10 次**　同用 DeX、每次上限 60 分钟，首次达标的中位时间 31.0 → 28.2 分钟。两组均 10/10 通过独立 HSPICE 检查。
+
+<details><summary>为什么不能说通过率提高了？</summary>
+
+[论文第 IV-D 节](https://arxiv.org/html/2611.25908v1#S4.SS4)另有直接用 HSPICE 搜索的组，只通过 6/10，那里换了工具。这里仅比 DeX 下的 L1 和 L2。L2 同时补了电路分工与手算方法，单条诊断和更新模型上的收益未分离。2027-01-02 未见独立复测。
+
+</details>
+[讨论 C13](https://github.com/wzhang35/expert-skills-in-the-wild/issues/new?title=%5BC13%5D%20) · 换成新模型，只提示查尾电流传递路径，能让更多轮次缩小搜索范围吗？　[返回首页](README.md)
 
 <a id="c7"></a>
 
