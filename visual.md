@@ -1,86 +1,8 @@
 # Visual design · 视觉设计
 
-[← 返回首页](README.md) · [V7 工具栏换边](#v7) · [V9 短信状态](#v9)
+[← 返回首页](README.md) · [复测方案](#test)
 
-研究线索　[V1 Blender](#v1) · [V2 紧急电话](#v2) · [V5 评论指向](#v5) · [V6 焦点框](#v6) · [V8 咖啡页](#v8) · [复测方案](#test)
-
-<a id="v7"></a>
-
-## V7 · 换成阿拉伯语，侧边工具栏也得换边吗？
-
-> 阅读方向会变，和硬件对齐的工具栏应留在原侧。GPT-6.1 Sol 已懂这条原则，加上 iPhone Duo 外屏规范后才说准具体排法，这道设计题从半分升到满分。
-
-2026-11-10 新加坡时间实测 · [作者的 15 题成绩](https://github.com/AyushRajSinghParihar/apple-human-interface-skills/blob/223d32eed2d21409fee2cc93b2615ec4f3273b32/quality/results/v1.1-task/SUMMARY.md) · [Apple 原始设计规范](https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo)
-
-### 先看工具栏跟什么对齐
-
-作者让模型审查 iPhone Duo 照片编辑器。对照两份回答，差别在于能否说清这款手机该怎么排。
-
-- [无指南](https://github.com/AyushRajSinghParihar/apple-human-interface-skills/blob/223d32eed2d21409fee2cc93b2615ec4f3273b32/quality/results/v1.1-task/runs/h11-iphone-duo-editor.without.md)　知道硬件和握持方式会限制布局，提醒别自动换边，对这款机型的规定没有把握。
-- [有指南](https://github.com/AyushRajSinghParihar/apple-human-interface-skills/blob/223d32eed2d21409fee2cc93b2615ec4f3273b32/quality/results/v1.1-task/runs/h11-iphone-duo-editor.with.md)　外屏工具栏沿侧边竖排。界面文字随语言调整，和硬件对齐的控件仍在同一物理侧。
-
-### 15 道设计题里，哪些有改善？
-
-同一模型关闭联网搜索，每题两组各答一次。按作者标准，4 题升分、10 题持平、1 题退步，均分从 **0.83 升至 0.93**，满分 1 分。
-
-编辑器题从 0.5 升到 1，订阅题却因漏写订阅名称从 1 降到 0.5。输入 token 中位数从 12,935 增至 86,363。评分针对回答，未测试真机操作。
-
-<details><summary>评分、上下文开销与受众反馈</summary>
-
-运行环境为 Codex CLI 0.166.0、gpt-6.1-sol。[判分标准](https://github.com/AyushRajSinghParihar/apple-human-interface-skills/blob/223d32eed2d21409fee2cc93b2615ec4f3273b32/quality/evals/task/h11-iphone-duo-editor/graders/findings.md)由作者编写，Codex 匿名评判、三次投票。按 30 份记录复核，主要问题通过数从 14/15 到 15/15，细节从 11/15 到 13/15。
-
-2026-12-31 查，[项目](https://github.com/AyushRajSinghParihar/apple-human-interface-skills)有 31 颗星、3 个派生仓库，未见独立复测。
-
-</details>
-
-[讨论 V7](https://github.com/wzhang35/expert-skills-in-the-wild/issues/new?title=%5BV7%5D%20) · 只给设备相关的那一页规范，能保住细节得分并减少其他遗漏吗？　[返回首页](README.md)
-
-<a id="v9"></a>
-
-## V9 · 只复制了短信，为什么待通知人数就少了一个？
-
-> 租船柜员只复制短信，没按发送，Sonnet 5.6 做的一版原型就把顾客标成已联系。另一版会提醒尚未发送，但还没单独验证“确认已发才移出待办”这条规则能否防错。
-
-2026-12-26 实测 · [Founden 实测复盘](https://founden.ai/articles/claude-code-design-skills-on-github-7-tested-2026) · [交互对照，选 App](https://founden-bot.github.io/ai-app-builder-benchmarks-2027/claude-code-design-skills/)
-
-### 试一次取消，看谁还在待办里
-
-大风影响三笔租船订单。按[原题](https://github.com/founden-bot/ai-app-builder-benchmarks-2027/blob/22a2af8930b3f1bbf41e1a474e361b0142ef3e46/claude-code-design-skills/briefs/app.txt)，作者用 Sonnet 5.6 做了 8 版单文件原型，每版生成一次。在 [frontend-design 原型](https://founden-bot.github.io/ai-app-builder-benchmarks-2027/claude-code-design-skills/pages/app/frontend-design.html) 和 [Taste 原型](https://founden-bot.github.io/ai-app-builder-benchmarks-2027/claude-code-design-skills/pages/app/taste-skill.html) 中，试着只复制通知，或打开短信应用再退出。
-
-本库检查两版源码，发现处理方式不同。
-
-- [frontend-design](https://github.com/founden-bot/ai-app-builder-benchmarks-2027/blob/22a2af8930b3f1bbf41e1a474e361b0142ef3e46/claude-code-design-skills/pages/app/frontend-design.html#L286-L296)　复制成功或打开短信应用就写入 `sent = true`，[待通知计数](https://github.com/founden-bot/ai-app-builder-benchmarks-2027/blob/22a2af8930b3f1bbf41e1a474e361b0142ef3e46/claude-code-design-skills/pages/app/frontend-design.html#L238-L249)随即减少。
-- [Taste](https://github.com/founden-bot/ai-app-builder-benchmarks-2027/blob/22a2af8930b3f1bbf41e1a474e361b0142ef3e46/claude-code-design-skills/pages/app/taste-skill.html#L347-L356)　复制后提示尚未发送，柜员另点确认才更新状态。
-
-### 怎样才算通知过？
-
-复制和打开编辑器都可能以取消告终，订单应留在待办里。即使柜员确认已发，也不能证明顾客已收到。这里发现的是原型里的状态错误，没有真实顾客漏收通知的记录。
-
-评分模型 Opus 5.6 只看首屏截图，无法验出点按钮后的错误。
-
-<details><summary>看另外三版原型、首屏名次与耗时</summary>
-
-Claude Opus 5.6 只看匿名的电脑和手机首屏，把同一批画面打乱顺序排了三次，没有操作按钮。unslop 版把名单、状态和入口放在一起，三次都排第一。
-
-| 点开作者原版 | 操作台首屏 | 点通知后 | 三次名次 |
-|---|---|---|---|
-| [无技能](https://founden-bot.github.io/ai-app-builder-benchmarks-2027/claude-code-design-skills/pages/app/none.html) | 两块大提醒挤压时间表 | 标明模拟发送 | 6、3、2 |
-| [unslop](https://founden-bot.github.io/ai-app-builder-benchmarks-2027/claude-code-design-skills/pages/app/unslop.html) | 顶部列出三人、尚未通知和一个入口 | 打开短信应用，仍需人发送 | 1、1、1 |
-| [UI UX Pro Max](https://founden-bot.github.io/ai-app-builder-benchmarks-2027/claude-code-design-skills/pages/app/ui-ux-pro-max.html) | 顶部是汇总数字，大风预警在右下角被截断 | 只改页面状态却显示已发送 | 8、8、8 |
-
-无技能和 unslop 两组都只能读写文件。加资料包后，这次生成从 63 秒增到 101 秒，桌面和手机还各出现一处定义列表格式问题。UI UX Pro Max 另拿到了预先搜索的资料。
-
-</details>
-
-<details><summary>工具限制、复核记录与受众反馈</summary>
-
-[实验记录](https://github.com/founden-bot/ai-app-builder-benchmarks-2027/tree/22a2af8930b3f1bbf41e1a474e361b0142ef3e46/claude-code-design-skills)含 16 份成品。生成环节使用 Claude Code、中等推理力度、独立会话，只能读写文件。[原始数据](https://github.com/founden-bot/ai-app-builder-benchmarks-2027/blob/22a2af8930b3f1bbf41e1a474e361b0142ef3e46/claude-code-design-skills/results/results.json)中，无技能、unslop 和 UI UX Pro Max 三版应用耗时依次为 63、101、106 秒。
-
-2026-12-31 查，发布数据的项目为 0 星、0 个派生仓库。这是外部团队使用多份指南的对比，没有门店实测。每版只有一次生成，没单测把按钮移到顶部的效果。
-
-</details>
-
-[讨论 V9](https://github.com/wzhang35/expert-skills-in-the-wild/issues/new?title=%5BV9%5D%20) · 给模型“复制、打开和取消都不能标记已发送”这条规则，换到催款或改签场景，还会提前把待办划掉吗？　[返回首页](README.md)
+[V1 Blender](#v1) · [V2 紧急电话](#v2) · [V5 评论指向](#v5) · [V6 焦点框](#v6) · [V7 工具栏换边](#v7) · [V8 咖啡页](#v8) · [V9 短信状态](#v9)
 
 <a id="v1"></a>
 
@@ -330,6 +252,37 @@ Sonnet 5.5 用相同文件和工具，每边各跑 3 次。下表是三次得分
 
 [讨论 V6](https://github.com/wzhang35/expert-skills-in-the-wild/issues/new?title=%5BV6%5D%20) · 如果只告诉模型“沿着页面找到生效的样式”，能否用更少的读取次数达到相同稳定性？　[返回首页](README.md)
 
+<a id="v7"></a>
+
+## V7 · 换成阿拉伯语，侧边工具栏也得换边吗？
+
+> 阅读方向会变，和硬件对齐的工具栏应留在原侧。GPT-6.1 Sol 已懂这条原则，加上 iPhone Duo 外屏规范后才说准具体排法，这道设计题从半分升到满分。
+
+2026-11-10 新加坡时间实测 · [作者的 15 题成绩](https://github.com/AyushRajSinghParihar/apple-human-interface-skills/blob/223d32eed2d21409fee2cc93b2615ec4f3273b32/quality/results/v1.1-task/SUMMARY.md) · [Apple 原始设计规范](https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo)
+
+### 先看工具栏跟什么对齐
+
+作者让模型审查 iPhone Duo 照片编辑器。对照两份回答，差别在于能否说清这款手机该怎么排。
+
+- [无指南](https://github.com/AyushRajSinghParihar/apple-human-interface-skills/blob/223d32eed2d21409fee2cc93b2615ec4f3273b32/quality/results/v1.1-task/runs/h11-iphone-duo-editor.without.md)　知道硬件和握持方式会限制布局，提醒别自动换边，对这款机型的规定没有把握。
+- [有指南](https://github.com/AyushRajSinghParihar/apple-human-interface-skills/blob/223d32eed2d21409fee2cc93b2615ec4f3273b32/quality/results/v1.1-task/runs/h11-iphone-duo-editor.with.md)　外屏工具栏沿侧边竖排。界面文字随语言调整，和硬件对齐的控件仍在同一物理侧。
+
+### 15 道设计题里，哪些有改善？
+
+同一模型关闭联网搜索，每题两组各答一次。按作者标准，4 题升分、10 题持平、1 题退步，均分从 **0.83 升至 0.93**，满分 1 分。
+
+编辑器题从 0.5 升到 1，订阅题却因漏写订阅名称从 1 降到 0.5。输入 token 中位数从 12,935 增至 86,363。评分针对回答，未测试真机操作。
+
+<details><summary>评分、上下文开销与受众反馈</summary>
+
+运行环境为 Codex CLI 0.166.0、gpt-6.1-sol。[判分标准](https://github.com/AyushRajSinghParihar/apple-human-interface-skills/blob/223d32eed2d21409fee2cc93b2615ec4f3273b32/quality/evals/task/h11-iphone-duo-editor/graders/findings.md)由作者编写，Codex 匿名评判、三次投票。按 30 份记录复核，主要问题通过数从 14/15 到 15/15，细节从 11/15 到 13/15。
+
+2026-12-31 查，[项目](https://github.com/AyushRajSinghParihar/apple-human-interface-skills)有 31 颗星、3 个派生仓库，未见独立复测。
+
+</details>
+
+[讨论 V7](https://github.com/wzhang35/expert-skills-in-the-wild/issues/new?title=%5BV7%5D%20) · 只给设备相关的那一页规范，能保住细节得分并减少其他遗漏吗？　[返回首页](README.md)
+
 <a id="v8"></a>
 
 ## V8 · 同一份指南，为什么账单页更清楚，咖啡页却更难读？
@@ -366,6 +319,53 @@ Sonnet 5.5 用相同文件和工具，每边各跑 3 次。下表是三次得分
 </details>
 
 [讨论 V8](https://github.com/wzhang35/expert-skills-in-the-wild/issues/new?title=%5BV8%5D%20) · 保持同样的预览机会，只加一轮成品对比度检查，能否保留改版收益并减少新页面退步？　[返回首页](README.md)
+
+<a id="v9"></a>
+
+## V9 · 只复制了短信，为什么待通知人数就少了一个？
+
+> 租船柜员只复制短信，没按发送，Sonnet 5.6 做的一版原型就把顾客标成已联系。另一版会提醒尚未发送，但还没单独验证“确认已发才移出待办”这条规则能否防错。
+
+2026-12-26 实测 · [Founden 实测复盘](https://founden.ai/articles/claude-code-design-skills-on-github-7-tested-2026) · [交互对照，选 App](https://founden-bot.github.io/ai-app-builder-benchmarks-2027/claude-code-design-skills/)
+
+### 试一次取消，看谁还在待办里
+
+大风影响三笔租船订单。按[原题](https://github.com/founden-bot/ai-app-builder-benchmarks-2027/blob/22a2af8930b3f1bbf41e1a474e361b0142ef3e46/claude-code-design-skills/briefs/app.txt)，作者用 Sonnet 5.6 做了 8 版单文件原型，每版生成一次。在 [frontend-design 原型](https://founden-bot.github.io/ai-app-builder-benchmarks-2027/claude-code-design-skills/pages/app/frontend-design.html) 和 [Taste 原型](https://founden-bot.github.io/ai-app-builder-benchmarks-2027/claude-code-design-skills/pages/app/taste-skill.html) 中，试着只复制通知，或打开短信应用再退出。
+
+本库检查两版源码，发现处理方式不同。
+
+- [frontend-design](https://github.com/founden-bot/ai-app-builder-benchmarks-2027/blob/22a2af8930b3f1bbf41e1a474e361b0142ef3e46/claude-code-design-skills/pages/app/frontend-design.html#L286-L296)　复制成功或打开短信应用就写入 `sent = true`，[待通知计数](https://github.com/founden-bot/ai-app-builder-benchmarks-2027/blob/22a2af8930b3f1bbf41e1a474e361b0142ef3e46/claude-code-design-skills/pages/app/frontend-design.html#L238-L249)随即减少。
+- [Taste](https://github.com/founden-bot/ai-app-builder-benchmarks-2027/blob/22a2af8930b3f1bbf41e1a474e361b0142ef3e46/claude-code-design-skills/pages/app/taste-skill.html#L347-L356)　复制后提示尚未发送，柜员另点确认才更新状态。
+
+### 怎样才算通知过？
+
+复制和打开编辑器都可能以取消告终，订单应留在待办里。即使柜员确认已发，也不能证明顾客已收到。这里发现的是原型里的状态错误，没有真实顾客漏收通知的记录。
+
+评分模型 Opus 5.6 只看首屏截图，无法验出点按钮后的错误。
+
+<details><summary>看另外三版原型、首屏名次与耗时</summary>
+
+Claude Opus 5.6 只看匿名的电脑和手机首屏，把同一批画面打乱顺序排了三次，没有操作按钮。unslop 版把名单、状态和入口放在一起，三次都排第一。
+
+| 点开作者原版 | 操作台首屏 | 点通知后 | 三次名次 |
+|---|---|---|---|
+| [无技能](https://founden-bot.github.io/ai-app-builder-benchmarks-2027/claude-code-design-skills/pages/app/none.html) | 两块大提醒挤压时间表 | 标明模拟发送 | 6、3、2 |
+| [unslop](https://founden-bot.github.io/ai-app-builder-benchmarks-2027/claude-code-design-skills/pages/app/unslop.html) | 顶部列出三人、尚未通知和一个入口 | 打开短信应用，仍需人发送 | 1、1、1 |
+| [UI UX Pro Max](https://founden-bot.github.io/ai-app-builder-benchmarks-2027/claude-code-design-skills/pages/app/ui-ux-pro-max.html) | 顶部是汇总数字，大风预警在右下角被截断 | 只改页面状态却显示已发送 | 8、8、8 |
+
+无技能和 unslop 两组都只能读写文件。加资料包后，这次生成从 63 秒增到 101 秒，桌面和手机还各出现一处定义列表格式问题。UI UX Pro Max 另拿到了预先搜索的资料。
+
+</details>
+
+<details><summary>工具限制、复核记录与受众反馈</summary>
+
+[实验记录](https://github.com/founden-bot/ai-app-builder-benchmarks-2027/tree/22a2af8930b3f1bbf41e1a474e361b0142ef3e46/claude-code-design-skills)含 16 份成品。生成环节使用 Claude Code、中等推理力度、独立会话，只能读写文件。[原始数据](https://github.com/founden-bot/ai-app-builder-benchmarks-2027/blob/22a2af8930b3f1bbf41e1a474e361b0142ef3e46/claude-code-design-skills/results/results.json)中，无技能、unslop 和 UI UX Pro Max 三版应用耗时依次为 63、101、106 秒。
+
+2026-12-31 查，发布数据的项目为 0 星、0 个派生仓库。这是外部团队使用多份指南的对比，没有门店实测。每版只有一次生成，没单测把按钮移到顶部的效果。
+
+</details>
+
+[讨论 V9](https://github.com/wzhang35/expert-skills-in-the-wild/issues/new?title=%5BV9%5D%20) · 给模型“复制、打开和取消都不能标记已发送”这条规则，换到催款或改签场景，还会提前把待办划掉吗？　[返回首页](README.md)
 
 <a id="test"></a>
 

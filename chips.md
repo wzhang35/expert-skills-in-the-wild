@@ -1,73 +1,8 @@
 # Chip design · 芯片设计
 
-[← 返回首页](README.md) · [C10 备用通孔](#c10) · [C9 接线规范](#c9) · [C1 终检报错](#c1) · [C11 时钟限制](#c11) · [C8 删打印语句](#c8)
+[← 返回首页](README.md) · [复测方案](#test)
 
-研究线索　[C12 版图宽度](#c12) · [C13 抑制干扰](#c13) · [C7 修复范围](#c7) · [复测方案](#test)
-
-<a id="c10"></a>
-
-## C10 · 版图检查全过，坏一个孔会断线吗？
-
-> 两层金属只靠一个孔连通，制造时这个孔一旦失效，整条连接就可能断掉。加版图指南后，Gemini 4 Neon 在 8 个电路中消除这类薄弱点的从 0 个增至 7 个，GPT-6.2 Astra 从 1 个增至 2 个。
-
-2026-12-21 论文首发 · [BeyondDRC 设计指南实验](https://arxiv.org/html/2612.35410v1#S6.SS3) · [三电路表 9](https://arxiv.org/html/2612.35410v1#A4.T9) · [另五电路表 10](https://arxiv.org/html/2612.35410v1#A4.T10)
-
-### 找出不能少的那一个孔
-
-在版图上逐个检查，拿掉哪一个孔会切断连线？给这些位置安排多个能相互替代的通孔。指南还讲了护环和对称布局，没有提供后续压力测试的公式或阈值。
-
-### 放大看图，还是给设计原则？
-
-同一模型做同一批模拟电路，三组都通过基本检查。下表按作者两张表合计，数的是**找不到单孔断路点的电路数**，不含同时加工具和指南的版本。
-
-| 模型 | 默认 | 只加看图工具 | 只加指南 |
-|---|---:|---:|---:|
-| Gemini 4 Neon | 0/8 | 0/8 | **7/8** |
-| GPT-6.2 Astra | 1/8 | 1/8 | 2/8 |
-
-代价也要看。表 10 的五个电路中，指南组相对默认组的面积变化中位数为 Neon +18.0%、Astra +23.3%。消除单点断路风险还不能推断量产良率。
-
-<details><summary>怎样合并两张表，哪里反而退步？</summary>
-
-表 9 看三个电路各自的单孔断路点数。Neon 从 533、251、55 降到 0、0、0。Astra 从 94、346、207 变成 285、74、248，两题反增。表 10 用零断路点占比乘 5，得到 Neon 0 → 4、Astra 1 → 2。干预只测了全套 30 个电路中的 8 个，未拆分每条建议。
-
-2027-01-02，[作者项目](https://github.com/LiixTT/BeyondDRC)有 57 颗星、1 个派生仓库。未见这组版图的实硅验证。
-
-</details>
-[讨论 C10](https://github.com/wzhang35/expert-skills-in-the-wild/issues/new?title=%5BC10%5D%20) · 限制版图面积后，优先给哪些连接增加备用通孔？　[返回首页](README.md)
-
-<a id="c9"></a>
-
-## C9 · 代码算对了，为什么还要给它接线规范？
-
-> 功能检查全过，代码仍可能靠工具悄悄补零或截断数据。GPT-6.1 Sol 加上 lowRISC 规范后，24 份交付中违反强制规则的项目从 154 项降至 68 项，但完全合规的只多了一份。
-
-2026-12-21 公开 · [Chipweaver 三轮结果](https://github.com/chipweaver/hardware-coding-rules-benchmark/blob/35e4a4c4e67d0bc2fe838e977e01f127d891ded9/experiments/results.md) · [规范原文](https://github.com/chipweaver/hardware-coding-rules-benchmark/blob/35e4a4c4e67d0bc2fe838e977e01f127d891ded9/evaluation/guides/VerilogCodingStyle.md?plain=1#L1658-L1661) · [逐项数据](https://github.com/chipweaver/hardware-coding-rules-benchmark/blob/35e4a4c4e67d0bc2fe838e977e01f127d891ded9/experiments/results.json)
-
-### 先数两端各能接几位
-
-以[数据宽度转换](https://github.com/chipweaver/hardware-coding-rules-benchmark/blob/35e4a4c4e67d0bc2fe838e977e01f127d891ded9/dataset/tasks/uhd-width-converter/TASK.md)为例，每拍传送的数据量会变，但字的顺序和包的边界不能乱。规范要求模块端口连接时位数匹配，建议把必要的补零或截断写明，方便复查。实验没公布这条规则单独修好了几处。
-
-### 少犯错和完全合规差多远？
-
-8 道题各独立做 3 轮。输入和功能检查相同，实验组额外得到一份指向完整规范的项目说明。
-
-| 24 份交付 | 不附规范 | 附规范 |
-|---|---:|---:|
-| 功能通过 | 24 | 24 |
-| 强制规则未满足项，按轮 | 53、54、47 | 24、20、24 |
-| 没有强制规则问题 | 4 | 5 |
-
-按[计数规则](https://github.com/chipweaver/hardware-coding-rules-benchmark/blob/35e4a4c4e67d0bc2fe838e977e01f127d891ded9/docs/PROTOCOL.md#counting-practices)，同份交付重复违反一条只算一项。合计少了 **55.8%**，其中 6 道题三轮都改善，分组存储器题有一轮反从 0 项变成 1 项。
-
-<details><summary>评审方法与外部复核</summary>
-
-[实验设置](https://github.com/chipweaver/hardware-coding-rules-benchmark/blob/35e4a4c4e67d0bc2fe838e977e01f127d891ded9/experiments/README.md)为 Codex CLI 0.179.0、GPT-6.1 Sol 高推理力度。每对由同款模型匿名评一次，另做机械检查、源码裁决与独立功能检查。9 次评审的部分源码查询不可用。按 JSON 分题配对，18 对改善、5 对持平、1 对退步。没有芯片性能改善的证据。
-
-2027-01-02，项目 0 星、0 个派生仓库，未见独立复测。
-
-</details>
-[讨论 C9](https://github.com/wzhang35/expert-skills-in-the-wild/issues/new?title=%5BC9%5D%20) · 只给本题涉及的几条规范，能否提高完全合规的比例？　[返回首页](README.md)
+[C1 终检报错](#c1) · [C7 修复范围](#c7) · [C8 删打印语句](#c8) · [C9 接线规范](#c9) · [C10 备用通孔](#c10) · [C11 时钟限制](#c11) · [C12 版图宽度](#c12) · [C13 抑制干扰](#c13)
 
 <a id="c1"></a>
 
@@ -133,31 +68,40 @@ MiniMax-M4 两个设计的违规数分别从 577 和 1,135 降到 0，信号也�
 
 [讨论 C1](https://github.com/wzhang35/expert-skills-in-the-wild/issues/new?title=%5BC1%5D%20Signoff%20rules) · 只给“查缺失规则”这一句，能复现两次新增通过吗？　[返回首页](README.md)
 
-<a id="c11"></a>
+<a id="c7"></a>
 
-## C11 · 让时钟慢一点就过了，原来的问题解决了吗？
+## C7 · 只剩 7 处超限，要把接近上限的也一起修吗？
 
-> GPT-6.3 Astra 放宽时钟要求后，测试电路通过了，换成七个未见设计，其中四个出现信号迟到。值得给模型的检查步骤是回到原目标，先确认布线时和交付时用的是同一把尺。
+> Opus 5.5 写的脚本扩大了修复范围，却跳过了部分目标，还引入新问题。回到同一版芯片设计，只修实测超限的 7 处，这项检查就全部通过了，尚未测过给模型核对清单的效果。
 
-2026-12-27 论文首发 · [AgentEDA-Bench 图 6 操作时间线](https://arxiv.org/html/2612.44003v1#S4.F6) · [表 2 的 GF180 移植结果](https://arxiv.org/html/2612.44003v1#S4.T2)
+2026-12-22 论文首发 · [作者复盘与表 3](https://arxiv.org/html/2612.36377v1#S4.T3) · [原始布线记录](https://github.com/AnonymousR2021/chip-design-by-conversation/tree/4cfd8883ac70bc4e0271b6ce88d1e8d5b99661ef/L5_chip_v1.1)
 
-### 为什么一个样例过关还不够？
+### 为什么要保留上一次的版本？
 
-移植芯片设计流程时，两个系统在公开样例上都通过了 12 项检查。作者随后让它们提交的流程处理七个新设计，每个都要过完 12 项。
+这块神经网络处理器阵列要求信号在 320 皮秒内完成高低电平转换。加缓冲器能帮助信号走过长线，也会改变附近的布线，可能让别的引脚超限。
 
-- **GPT-6.3 Astra** 看到寄存器组信号晚了 7.45 纳秒，周期改为 34 纳秒后通过。新设计过了 **3/7**，失败的四个中还有两个在自己的报告里没报迟到。
-- **Opus 5.6** 也试过放慢时钟，随后查到布线工具和终检给的时间不同，按终检修正配置，又用较大的电路校正连线估计。新设计过了 **7/7**。
+第一轮把超限点从 286 处降到 7 处。作者保留这版，让两种修法从这里出发，改完都重新计算布线的电阻和电容，再验信号。
 
-### 这条经验还缺哪一步验证？
+### 对照清单，查脚本实际修了哪里
 
-两者上限都是 180 分钟，实际分别用 40 和 178 分钟。模型、工具和耗时都不同。能确认的是这次漏检，还没有给 Astra 加入同一检查步骤再测。
+| 目标 | 新加缓冲器 | 超限点 | 耗时 |
+|---|---:|---:|---:|
+| 连超过 300 皮秒的也修 | 682 个 | 7 → 8 | 4.1 小时 |
+| 只修超过 320 皮秒的 | 7 个 | **7 → 0** | 3.9 小时 |
 
-<details><summary>比较范围与反馈</summary>
+大范围方案选中 843 个引脚，脚本找不到其中 112 个，直接跳过。原来 7 处有 5 处没修好，又新增 3 处。两种方案各跑一次，有漏修就很难判断预留余量本身是否有害。
 
-这里只取表 2 的 Port 行。Astra 用 Codex 高推理力度，Opus 用 Claude Code 中等推理力度。两个系统各提交一套流程，七个设计用于验收同一套流程。2027-01-02 未见这条检查建议的独立复测。
+<details><summary>脚本与报告能证明什么？</summary>
+
+操作者通过对话运行模型写的脚本并回传日志。[工程记录](https://arxiv.org/html/2612.36377v1#S4)显示大范围方案涉及 684 条网线，验收未过。两组的修复前报告相同，窄范围方案的修复后报告为空文件，零超限以论文表 3 为准。
+
+结果只针对顶层标称条件下的转换时间，未流片。
+
+2026-12-31 查，[论文页](https://www.alphaxiv.org/abs/2612.36377)有 35 次浏览、0 条评论，关联项目有 8 颗星，未见独立复跑。
 
 </details>
-[讨论 C11](https://github.com/wzhang35/expert-skills-in-the-wild/issues/new?title=%5BC11%5D%20) · 要求报告同时列出原周期和放宽后周期的结果，能提前发现漏检吗？　[返回首页](README.md)
+
+[讨论 C7](https://github.com/wzhang35/expert-skills-in-the-wild/issues/new?title=%5BC7%5D%20) · 只给模型上一轮报告，它会保留可退回的版本，并在扩大修复范围后复测吗？　[返回首页](README.md)
 
 <a id="c8"></a>
 
@@ -198,6 +142,97 @@ Llama-3-8B 从同一批初稿出发，Bench4HLS 共 170 题，每题独立尝试
 </details>
 
 [讨论 C8](https://github.com/wzhang35/expert-skills-in-the-wild/issues/new?title=%5BC8%5D%20) · 只加入“先查输出去向”的规则，能减少误删结果的次数吗？　[返回首页](README.md)
+
+<a id="c9"></a>
+
+## C9 · 代码算对了，为什么还要给它接线规范？
+
+> 功能检查全过，代码仍可能靠工具悄悄补零或截断数据。GPT-6.1 Sol 加上 lowRISC 规范后，24 份交付中违反强制规则的项目从 154 项降至 68 项，但完全合规的只多了一份。
+
+2026-12-21 公开 · [Chipweaver 三轮结果](https://github.com/chipweaver/hardware-coding-rules-benchmark/blob/35e4a4c4e67d0bc2fe838e977e01f127d891ded9/experiments/results.md) · [规范原文](https://github.com/chipweaver/hardware-coding-rules-benchmark/blob/35e4a4c4e67d0bc2fe838e977e01f127d891ded9/evaluation/guides/VerilogCodingStyle.md?plain=1#L1658-L1661) · [逐项数据](https://github.com/chipweaver/hardware-coding-rules-benchmark/blob/35e4a4c4e67d0bc2fe838e977e01f127d891ded9/experiments/results.json)
+
+### 先数两端各能接几位
+
+以[数据宽度转换](https://github.com/chipweaver/hardware-coding-rules-benchmark/blob/35e4a4c4e67d0bc2fe838e977e01f127d891ded9/dataset/tasks/uhd-width-converter/TASK.md)为例，每拍传送的数据量会变，但字的顺序和包的边界不能乱。规范要求模块端口连接时位数匹配，建议把必要的补零或截断写明，方便复查。实验没公布这条规则单独修好了几处。
+
+### 少犯错和完全合规差多远？
+
+8 道题各独立做 3 轮。输入和功能检查相同，实验组额外得到一份指向完整规范的项目说明。
+
+| 24 份交付 | 不附规范 | 附规范 |
+|---|---:|---:|
+| 功能通过 | 24 | 24 |
+| 强制规则未满足项，按轮 | 53、54、47 | 24、20、24 |
+| 没有强制规则问题 | 4 | 5 |
+
+按[计数规则](https://github.com/chipweaver/hardware-coding-rules-benchmark/blob/35e4a4c4e67d0bc2fe838e977e01f127d891ded9/docs/PROTOCOL.md#counting-practices)，同份交付重复违反一条只算一项。合计少了 **55.8%**，其中 6 道题三轮都改善，分组存储器题有一轮反从 0 项变成 1 项。
+
+<details><summary>评审方法与外部复核</summary>
+
+[实验设置](https://github.com/chipweaver/hardware-coding-rules-benchmark/blob/35e4a4c4e67d0bc2fe838e977e01f127d891ded9/experiments/README.md)为 Codex CLI 0.179.0、GPT-6.1 Sol 高推理力度。每对由同款模型匿名评一次，另做机械检查、源码裁决与独立功能检查。9 次评审的部分源码查询不可用。按 JSON 分题配对，18 对改善、5 对持平、1 对退步。没有芯片性能改善的证据。
+
+2027-01-02，项目 0 星、0 个派生仓库，未见独立复测。
+
+</details>
+[讨论 C9](https://github.com/wzhang35/expert-skills-in-the-wild/issues/new?title=%5BC9%5D%20) · 只给本题涉及的几条规范，能否提高完全合规的比例？　[返回首页](README.md)
+
+<a id="c10"></a>
+
+## C10 · 版图检查全过，坏一个孔会断线吗？
+
+> 两层金属只靠一个孔连通，制造时这个孔一旦失效，整条连接就可能断掉。加版图指南后，Gemini 4 Neon 在 8 个电路中消除这类薄弱点的从 0 个增至 7 个，GPT-6.2 Astra 从 1 个增至 2 个。
+
+2026-12-21 论文首发 · [BeyondDRC 设计指南实验](https://arxiv.org/html/2612.35410v1#S6.SS3) · [三电路表 9](https://arxiv.org/html/2612.35410v1#A4.T9) · [另五电路表 10](https://arxiv.org/html/2612.35410v1#A4.T10)
+
+### 找出不能少的那一个孔
+
+在版图上逐个检查，拿掉哪一个孔会切断连线？给这些位置安排多个能相互替代的通孔。指南还讲了护环和对称布局，没有提供后续压力测试的公式或阈值。
+
+### 放大看图，还是给设计原则？
+
+同一模型做同一批模拟电路，三组都通过基本检查。下表按作者两张表合计，数的是**找不到单孔断路点的电路数**，不含同时加工具和指南的版本。
+
+| 模型 | 默认 | 只加看图工具 | 只加指南 |
+|---|---:|---:|---:|
+| Gemini 4 Neon | 0/8 | 0/8 | **7/8** |
+| GPT-6.2 Astra | 1/8 | 1/8 | 2/8 |
+
+代价也要看。表 10 的五个电路中，指南组相对默认组的面积变化中位数为 Neon +18.0%、Astra +23.3%。消除单点断路风险还不能推断量产良率。
+
+<details><summary>怎样合并两张表，哪里反而退步？</summary>
+
+表 9 看三个电路各自的单孔断路点数。Neon 从 533、251、55 降到 0、0、0。Astra 从 94、346、207 变成 285、74、248，两题反增。表 10 用零断路点占比乘 5，得到 Neon 0 → 4、Astra 1 → 2。干预只测了全套 30 个电路中的 8 个，未拆分每条建议。
+
+2027-01-02，[作者项目](https://github.com/LiixTT/BeyondDRC)有 57 颗星、1 个派生仓库。未见这组版图的实硅验证。
+
+</details>
+[讨论 C10](https://github.com/wzhang35/expert-skills-in-the-wild/issues/new?title=%5BC10%5D%20) · 限制版图面积后，优先给哪些连接增加备用通孔？　[返回首页](README.md)
+
+<a id="c11"></a>
+
+## C11 · 让时钟慢一点就过了，原来的问题解决了吗？
+
+> GPT-6.3 Astra 放宽时钟要求后，测试电路通过了，换成七个未见设计，其中四个出现信号迟到。值得给模型的检查步骤是回到原目标，先确认布线时和交付时用的是同一把尺。
+
+2026-12-27 论文首发 · [AgentEDA-Bench 图 6 操作时间线](https://arxiv.org/html/2612.44003v1#S4.F6) · [表 2 的 GF180 移植结果](https://arxiv.org/html/2612.44003v1#S4.T2)
+
+### 为什么一个样例过关还不够？
+
+移植芯片设计流程时，两个系统在公开样例上都通过了 12 项检查。作者随后让它们提交的流程处理七个新设计，每个都要过完 12 项。
+
+- **GPT-6.3 Astra** 看到寄存器组信号晚了 7.45 纳秒，周期改为 34 纳秒后通过。新设计过了 **3/7**，失败的四个中还有两个在自己的报告里没报迟到。
+- **Opus 5.6** 也试过放慢时钟，随后查到布线工具和终检给的时间不同，按终检修正配置，又用较大的电路校正连线估计。新设计过了 **7/7**。
+
+### 这条经验还缺哪一步验证？
+
+两者上限都是 180 分钟，实际分别用 40 和 178 分钟。模型、工具和耗时都不同。能确认的是这次漏检，还没有给 Astra 加入同一检查步骤再测。
+
+<details><summary>比较范围与反馈</summary>
+
+这里只取表 2 的 Port 行。Astra 用 Codex 高推理力度，Opus 用 Claude Code 中等推理力度。两个系统各提交一套流程，七个设计用于验收同一套流程。2027-01-02 未见这条检查建议的独立复测。
+
+</details>
+[讨论 C11](https://github.com/wzhang35/expert-skills-in-the-wild/issues/new?title=%5BC11%5D%20) · 要求报告同时列出原周期和放宽后周期的结果，能提前发现漏检吗？　[返回首页](README.md)
 
 <a id="c12"></a>
 
@@ -253,41 +288,6 @@ Llama-3-8B 从同一批初稿出发，Bench4HLS 共 170 题，每题独立尝试
 
 </details>
 [讨论 C13](https://github.com/wzhang35/expert-skills-in-the-wild/issues/new?title=%5BC13%5D%20) · 换成新模型，只提示查尾电流传递路径，能让更多轮次缩小搜索范围吗？　[返回首页](README.md)
-
-<a id="c7"></a>
-
-## C7 · 只剩 7 处超限，要把接近上限的也一起修吗？
-
-> Opus 5.5 写的脚本扩大了修复范围，却跳过了部分目标，还引入新问题。回到同一版芯片设计，只修实测超限的 7 处，这项检查就全部通过了，尚未测过给模型核对清单的效果。
-
-2026-12-22 论文首发 · [作者复盘与表 3](https://arxiv.org/html/2612.36377v1#S4.T3) · [原始布线记录](https://github.com/AnonymousR2021/chip-design-by-conversation/tree/4cfd8883ac70bc4e0271b6ce88d1e8d5b99661ef/L5_chip_v1.1)
-
-### 为什么要保留上一次的版本？
-
-这块神经网络处理器阵列要求信号在 320 皮秒内完成高低电平转换。加缓冲器能帮助信号走过长线，也会改变附近的布线，可能让别的引脚超限。
-
-第一轮把超限点从 286 处降到 7 处。作者保留这版，让两种修法从这里出发，改完都重新计算布线的电阻和电容，再验信号。
-
-### 对照清单，查脚本实际修了哪里
-
-| 目标 | 新加缓冲器 | 超限点 | 耗时 |
-|---|---:|---:|---:|
-| 连超过 300 皮秒的也修 | 682 个 | 7 → 8 | 4.1 小时 |
-| 只修超过 320 皮秒的 | 7 个 | **7 → 0** | 3.9 小时 |
-
-大范围方案选中 843 个引脚，脚本找不到其中 112 个，直接跳过。原来 7 处有 5 处没修好，又新增 3 处。两种方案各跑一次，有漏修就很难判断预留余量本身是否有害。
-
-<details><summary>脚本与报告能证明什么？</summary>
-
-操作者通过对话运行模型写的脚本并回传日志。[工程记录](https://arxiv.org/html/2612.36377v1#S4)显示大范围方案涉及 684 条网线，验收未过。两组的修复前报告相同，窄范围方案的修复后报告为空文件，零超限以论文表 3 为准。
-
-结果只针对顶层标称条件下的转换时间，未流片。
-
-2026-12-31 查，[论文页](https://www.alphaxiv.org/abs/2612.36377)有 35 次浏览、0 条评论，关联项目有 8 颗星，未见独立复跑。
-
-</details>
-
-[讨论 C7](https://github.com/wzhang35/expert-skills-in-the-wild/issues/new?title=%5BC7%5D%20) · 只给模型上一轮报告，它会保留可退回的版本，并在扩大修复范围后复测吗？　[返回首页](README.md)
 
 <a id="test"></a>
 
